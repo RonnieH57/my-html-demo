@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gigaset Senior Phone — 可编辑原型 v2</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#e8eaed;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 14px 60px;gap:10px}
+
+/* ── TOP NAV ── */
+.top-nav{width:100%;max-width:1160px;display:flex;flex-wrap:wrap;gap:3px;background:#1a1a2e;border-radius:8px;padding:7px 10px}
+.snav{background:#26264a;border:1px solid #3a3a60;border-radius:3px;padding:3px 7px;font-size:8px;color:#9ab3cc;font-weight:700;cursor:pointer;transition:background .12s;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.snav:hover,.snav.active{background:#1a4a7a;color:#fff;border-color:#4a9fd4}
+
+/* ── MAIN LAYOUT ── */
+.main{display:flex;gap:14px;align-items:flex-start;width:100%;max-width:1160px}
+
+/* ══════════════════════════════════════════
+   PHONE DEVICE (physical shell)
+═══════════════════════════════════════════ */
+.phone-device{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0}
+.device-shell{
+  width:240px;
+  background:linear-gradient(160deg,#2a2a3a,#1a1a28);
+  border-radius:28px 28px 22px 22px;
+  padding:14px 12px 18px;
+  box-shadow:0 8px 32px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.08);
+  display:flex;flex-direction:column;gap:8px;
+  border:2px solid #383848;
+}
+/* brand */
+.device-brand{text-align:center;font-size:10px;font-weight:700;color:#c8a040;letter-spacing:.12em;font-style:italic;margin-top:-4px;margin-bottom:2px}
+/* screen area */
+.screen-bezel{
+  background:#000;
+  border-radius:6px;
+  border:2px solid #111;
+  box-shadow:inset 0 0 8px rgba(0,0,0,.8),0 2px 6px rgba(0,0,0,.4);
+  overflow:hidden;
+  position:relative;
+  width:100%;
+  height:160px;
+}
+.screen{width:100%;height:100%;position:absolute;top:0;left:0;display:none;flex-direction:column}
+.screen.active{display:flex}
+
+/* ── KEYPAD SECTION ── */
+.keypad{display:flex;flex-direction:column;gap:5px;width:100%}
+
+/* row 1: green call / nav / red end */
+.key-row-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:0 4px}
+.kbtn-call{
+  width:58px;height:42px;background:#111;border:none;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  cursor:pointer;position:relative;transition:filter .12s;
+  box-shadow:0 3px 6px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);
+}
+.kbtn-call:hover{filter:brightness(1.25)}
+.kbtn-call:active{transform:translateY(1px)}
+.call-stripe{width:40px;height:8px;border-radius:3px;background:#22bb22}
+.call-stripe.red{background:#cc2222}
+.call-icon{font-size:14px;line-height:1}
+/* nav cluster */
+.nav-cluster{
+  flex:1;display:flex;align-items:center;justify-content:center;
+}
+.nav-oval{
+  width:54px;height:64px;
+  background:radial-gradient(ellipse at 40% 35%,#3a3a3a,#111);
+  border-radius:27px;
+  border:3px solid #c8a040;
+  box-shadow:0 3px 10px rgba(0,0,0,.6),inset 0 1px 2px rgba(200,160,64,.3);
+  display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:8px 0;
+  position:relative;
+}
+.nav-btn{display:flex;align-items:center;justify-content:center;font-size:14px;color:#ccc;cursor:pointer;user-select:none;transition:color .12s,transform .08s;font-weight:900;line-height:1;width:100%;padding:2px 0}
+.nav-btn:hover{color:#fff}
+.nav-btn:active{transform:scale(0.88);color:#fff}
+.nav-btn.up{color:#e8e0cc}
+.nav-btn.dn{color:#e8e0cc}
+
+/* row AB */
+.key-row-ab{display:flex;gap:4px;justify-content:space-between}
+.kbtn-ab{
+  flex:1;height:32px;background:#111;border:none;border-radius:7px;
+  font-size:14px;font-weight:900;color:#fff;cursor:pointer;
+  box-shadow:0 2px 5px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08);
+  transition:filter .12s;
+  display:flex;align-items:center;justify-content:center;gap:5px;
+}
+.kbtn-ab:hover{filter:brightness(1.25)}
+.kbtn-ab:active{transform:translateY(1px)}
+.kbtn-ab .ab-sub{font-size:7px;color:#888;font-weight:400}
+
+/* numpad */
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.kbtn-num{
+  height:28px;background:#0e0e18;border:none;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  cursor:pointer;transition:filter .12s;
+  box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+  padding:0 4px;
+}
+.kbtn-num:hover{filter:brightness(1.3)}
+.kbtn-num:active{transform:translateY(1px);filter:brightness(1.5)}
+.num-main{font-size:13px;font-weight:700;color:#fff;line-height:1}
+.num-sub{font-size:6px;color:#5a7a9a;line-height:1.1;text-align:left}
+
+/* ── STATUS BAR ── */
+.sb{height:18px;background:#0a1a2e;display:flex;align-items:center;justify-content:space-between;padding:0 5px;flex-shrink:0;border-bottom:1px solid #1a3050}
+.sb-left{display:flex;align-items:center;gap:4px}
+.sb-right{display:flex;align-items:center;gap:4px}
+.sb .cr{font-size:8px;color:#e0eeff;font-weight:700;letter-spacing:.05em}
+.sb .si{display:flex;align-items:center;gap:3px}
+.sb .st{font-size:8px;color:#e0eeff;font-weight:700}
+.sig{display:flex;align-items:flex-end;gap:1px;height:9px}
+.sig span{background:#7ab3e0;width:2px;border-radius:1px}
+.sig span:nth-child(1){height:3px}.sig span:nth-child(2){height:5px}.sig span:nth-child(3){height:7px}.sig span:nth-child(4){height:9px}
+.bat{width:14px;height:7px;border:1.5px solid #7ab3e0;border-radius:1px;position:relative;overflow:hidden}
+.bat::after{content:'';position:absolute;right:-3px;top:50%;transform:translateY(-50%);width:2px;height:4px;background:#7ab3e0;border-radius:0 1px 1px 0}
+.bf{height:100%;background:#4acc80;width:75%;border-radius:1px}
+.gps-icon{font-size:9px;opacity:.85}
+.gps-icon.off{opacity:.35;filter:grayscale(1)}
+.bf{position:absolute;left:1px;top:1px;bottom:1px;width:72%;background:#1a3a5c;border-radius:.5px}
+/* ── SOFTKEY BAR ── */
+.skb{height:20px;background:#000;border-top:1px solid #222;display:flex;align-items:center;justify-content:space-between;padding:0 5px;flex-shrink:0}
+.sk{font-size:8px;color:#7ab3cc;font-weight:700;letter-spacing:.03em;cursor:pointer;padding:1px 3px;border-radius:2px;transition:background .1s;text-transform:uppercase}
+.sk:hover{background:rgba(74,159,212,.25);color:#a8d4e8}
+.skc{font-size:7px;color:#4a6a8a}
+/* ── BODY/COMMONS ── */
+.body{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.tb{background:#1a3a5c;padding:4px 8px;font-size:10px;color:#fff;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid #2a5070;display:flex;align-items:center;gap:4px;flex-shrink:0}
+.bk{font-size:8px;color:#7ab3cc;cursor:pointer}
+.lst{flex:1;overflow-y:auto;background:#fff}
+.lst::-webkit-scrollbar{width:3px}
+.lst::-webkit-scrollbar-thumb{background:#ccd;border-radius:2px}
+.row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #eef;cursor:pointer;transition:background .1s,color .1s}
+.row:hover,.row.sel{background:#e8f0fa}.row.nav-sel{background:#111 !important;color:#fff !important}.row.nav-sel *{color:#fff !important}
+.ri{font-size:12px;width:18px;text-align:center;flex-shrink:0}
+.rm{flex:1;min-width:0}
+.rn{font-size:11px;font-weight:700;color:#1a2a3a;line-height:1.1}
+.rs{font-size:8px;color:#5a7a9a;margin-top:1px}
+.rr{font-size:8px;color:#8a9aaa;flex-shrink:0}
+.sct{font-size:7px;font-weight:700;color:#1a3a5c;letter-spacing:.1em;text-transform:uppercase;padding:4px 8px 2px;background:#f4f6fa;border-bottom:1px solid #dde;flex-shrink:0}
+/* IDLE */
+.ibg{background:linear-gradient(180deg,#0e2235,#1a4a7a);flex:1;display:flex;flex-direction:column;justify-content:space-between;padding:5px 0 3px}
+.ick{font-size:38px;font-weight:200;color:#fff;letter-spacing:-1px;line-height:1;text-align:center;text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000,0 2px 4px rgba(0,0,0,.6)}
+.idt{font-size:10px;color:#a8cce0;font-weight:500;margin-top:2px;letter-spacing:.04em;text-align:center}
+.badges{display:flex;align-items:center;justify-content:center;gap:8px}
+.pill{display:flex;align-items:center;gap:4px;background:transparent;border:1px solid transparent;border-radius:0;padding:2px 5px;cursor:pointer;transition:all .15s}
+.pill.pill-sel{background:rgba(255,255,255,.28)!important;border:1px solid rgba(255,255,255,.85)!important;border-radius:8px!important;transform:scale(1.1);box-shadow:0 0 6px rgba(180,220,255,.5);text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.9)}
+.pill.pill-sel .pt2{text-decoration:underline;text-underline-offset:2px;text-decoration-color:#fff}
+.pill .pi{font-size:9px}.pill .pt2{font-size:8px;color:#fff;font-weight:600}
+.scs{display:flex;justify-content:space-around;padding:0 6px 2px;gap:4px}
+.sc{flex:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:3px 2px 2px;text-align:center;cursor:pointer;transition:background .15s}
+.sc:hover{background:rgba(255,255,255,.3)}
+.si2{font-size:12px;line-height:1}
+.sl{font-size:7px;color:#c8dce8;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* MENU */
+.mg{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);flex:1;padding:3px;gap:3px;background:#f0f4f8}
+.mi{background:#fff;border:1.5px solid #d0dce8;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;transition:background .15s;padding:3px 2px;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mi:hover,.mi.sel{background:#e0f0ff;border-color:#4a9fd4}
+.mico{font-size:18px;line-height:1}
+.mlbl{font-size:7px;color:#1a3a5c;font-weight:600;text-align:center;line-height:1.1}
+.mbdg{position:absolute;top:2px;right:2px;background:#e84444;color:#fff;font-size:6px;font-weight:700;border-radius:8px;min-width:11px;height:11px;display:flex;align-items:center;justify-content:center;padding:0 2px}
+.mg-single{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 8px 4px;background:#f0f4f8;flex:1;height:100%;overflow:visible}
+.menu-arrow{font-size:13px;font-weight:900;color:#1a3a5c;line-height:1;user-select:none;transition:opacity .18s ease,transform .18s ease;text-shadow:0 1px 0 rgba(255,255,255,.5);margin:0}.menu-arrow-up{transform:translateY(var(--menu-arrow-up-offset,7px))}.menu-arrow-down{transform:translateY(var(--menu-arrow-down-offset,-10px))}
+.menu-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:80px;width:100%;flex:0 0 auto;cursor:pointer}
+.menu-big-icon{width:45px;height:45px;border-radius:13px;background:linear-gradient(180deg,#4f86c6,#1a3a5c);border:1.5px solid #2f5c91;display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;overflow:visible;box-shadow:0 3px 8px rgba(26,58,92,.18);color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18)}
+.menu-big-label{font-size:10px;font-weight:800;color:#1a3a5c;letter-spacing:.01em;text-align:center}
+.menu-big-badge{position:absolute;top:12px;right:calc(50% - 28px);min-width:12px;height:12px;padding:0 2px;border-radius:999px;background:#d33;color:#fff;font-size:5px;font-weight:800;display:none;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.menu-dots{display:flex;gap:5px;align-items:center;justify-content:center;padding-top:4px;padding-bottom:2px}
+.menu-dot{width:6px;height:6px;border-radius:50%;background:#c3cfdb;box-shadow:inset 0 1px 0 rgba(255,255,255,.6);transition:all .18s ease}
+.menu-dot.active{width:16px;border-radius:999px;background:#1a3a5c;box-shadow:0 0 0 2px rgba(26,58,92,.12)}
+.menu-bounce{animation:menuBounce .22s ease-out}
+.menu-skb{background:#f0f4f8;border-top:1px solid #d7e1eb;color:#1a3a5c}
+.menu-skb .sk{color:#1a3a5c;text-shadow:none}
+@keyframes menuBounce{0%{transform:scale(.92) translateY(3px)}60%{transform:scale(1.06) translateY(-2px)}100%{transform:scale(1) translateY(0)}}
+/* INCOMING */
+.incbg{flex:1;background:linear-gradient(180deg,#0a1e0a,#0d2810);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 10px}
+.inclbl{font-size:8px;color:#88cc88;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+.incav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid rgba(136,204,136,.5);background:#0a2010}
+.incn{font-size:18px;font-weight:700;color:#fff;text-align:center}
+.incbs{display:flex;gap:16px;align-items:center}
+.incb{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer;border:none}
+.ians{background:#1a8a1a;box-shadow:0 3px 10px rgba(26,138,26,.5)}
+.irej{background:#c03030;box-shadow:0 3px 10px rgba(192,48,48,.5)}
+.ibll{font-size:6px;text-align:center;margin-top:2px;color:#88cc88}
+/* CALLING */
+.cav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(74,159,212,.4);background:#112234}
+.cn{font-size:18px;font-weight:700;color:#fff;text-align:center}
+.ctmr{font-size:12px;color:#4a9fd4;font-weight:600;font-variant-numeric:tabular-nums}
+.cbtn{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;border:none;transition:transform .1s}
+.cbtn:hover{transform:scale(1.08)}
+.cend{background:#c03030;box-shadow:0 2px 8px rgba(192,48,48,.5)}
+.cspk{background:#1a4a7a;border:1.5px solid #3a7ab0}
+.cspk.on{background:#4a9fd4}
+/* SOS */
+.sosbg{flex:1;background:#1a0505;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 10px;text-align:center}
+.sosico{font-size:20px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.05)}}
+.sosc{font-size:44px;font-weight:200;color:#ff6666;line-height:1}
+.soscb{background:#1a6e1a;border:1.5px solid #2a9e2a;border-radius:5px;padding:5px 0;font-size:10px;font-weight:800;color:#88ff88;cursor:pointer;width:100%;text-transform:uppercase;transition:background .15s}
+.chip{font-size:7px;color:#88cc88;background:rgba(0,150,0,.15);border:1px solid rgba(0,150,0,.3);border-radius:9px;padding:2px 5px}
+/* FALL */
+.fallbg{flex:1;background:#1a1000;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 10px;text-align:center}
+.fallico{font-size:22px;animation:shake .5s ease infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}
+.fallc{font-size:38px;font-weight:200;color:#ffcc44;line-height:1}
+.fallok{background:#1a6e1a;border:1.5px solid #2a9e2a;border-radius:5px;padding:5px 0;font-size:10px;font-weight:800;color:#88ff88;cursor:pointer;width:100%;text-transform:uppercase}
+/* MAP */
+.mapa{flex:1;position:relative;overflow:hidden;background:#e8f0e0;border-bottom:1px solid #ccd}
+.mapbg{position:absolute;inset:0;background:linear-gradient(rgba(100,140,60,.2) 1px,transparent 1px),linear-gradient(90deg,rgba(100,140,60,.2) 1px,transparent 1px);background-size:18px 18px}
+.rh{position:absolute;height:4px;background:#e8d080;border-top:1px solid #c8a040;border-bottom:1px solid #c8a040;left:0;right:0}
+.rv{position:absolute;width:4px;background:#e8d080;border-left:1px solid #c8a040;border-right:1px solid #c8a040;top:0;bottom:0}
+.ldot{position:absolute;width:12px;height:12px;background:#1a88dd;border-radius:50%;border:2px solid #fff;transform:translate(-50%,-50%);box-shadow:0 0 0 4px rgba(26,136,221,.3);animation:locp 2s ease-in-out infinite}
+@keyframes locp{0%,100%{box-shadow:0 0 0 4px rgba(26,136,221,.3)}50%{box-shadow:0 0 0 8px rgba(26,136,221,.1)}}
+.lring{position:absolute;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(26,136,221,.3);transform:translate(-50%,-50%);background:rgba(26,136,221,.06)}
+.locinfo{padding:4px 8px;background:#fff;flex-shrink:0;border-top:1px solid #dde}
+.locaddr{font-size:10px;font-weight:700;color:#1a2a3a}
+.loctime{font-size:7px;color:#5a8aaa;margin-top:1px}
+.loctime .d{color:#44aa55;margin-right:2px}
+/* REMINDER */
+.rpop{position:absolute;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:10}
+.rcard{background:#fff;border:2px solid #1a88dd;border-radius:7px;width:210px;padding:10px;text-align:center}
+.rco{font-size:20px;margin-bottom:3px}
+.rct{font-size:8px;color:#5a8aaa;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.rcn{font-size:13px;font-weight:800;color:#1a2a3a;margin:3px 0 2px}
+.rcd{font-size:9px;color:#5a8aaa;margin-bottom:6px}
+.rbs{display:flex;gap:4px}
+.rb{flex:1;padding:5px 1px;border-radius:3px;font-size:8px;font-weight:800;cursor:pointer;border:none;text-transform:uppercase}
+.rbtk{background:#1a7a1a;color:#88ff88}
+.rbsn{background:#e8f0fa;color:#1a3a5c;border:1px solid #aac}
+.rbsk{background:#f5f5f5;color:#888;border:1px solid #ccc}
+.rist{font-size:7px;padding:2px 4px;border-radius:7px;font-weight:700;flex-shrink:0}
+.done{background:#d0f0d0;color:#1a6a1a}
+.pend{background:#d0e8ff;color:#1a3a8a}
+.miss{background:#ffd0d0;color:#8a1a1a}
+/* SETTINGS */
+.stg{width:26px;height:13px;background:#1a7a1a;border-radius:7px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.stg::after{content:'';position:absolute;width:9px;height:9px;background:#fff;border-radius:50%;top:2px;right:2px;transition:right .2s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.stg.off{background:#aaa}
+.stg.off::after{right:auto;left:2px}
+/* CALL LOG TABS */
+.ctabs{display:flex;background:#fff;border-bottom:1px solid #dde;flex-shrink:0}
+.ctab{flex:1;padding:4px 0;font-size:7px;font-weight:700;color:#7a8aaa;text-align:center;text-transform:uppercase;letter-spacing:.04em;cursor:pointer;border-bottom:2px solid transparent;transition:color .1s}
+.ctab.active{color:#1a5aaa;border-bottom-color:#1a5aaa}
+/* CHECKIN */
+.cibg{flex:1;background:linear-gradient(180deg,#0a1e0a,#0d2810);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ciico{font-size:34px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
+/* SMS */
+.tmpl{background:#f4f6fa;border:1px solid #d0dce8;border-radius:4px;padding:5px 7px;font-size:10px;font-weight:600;color:#1a2a3a;cursor:pointer;transition:background .1s}
+.tmpl:hover,.tmpl.sel{background:#d0e8ff;border-color:#4a9fd4;color:#1a3a7a}
+.hidden{display:none!important}
+	/* DIALER */
+	#s-dialer .sb{background:#ffffff;color:#000000;border-bottom:1px solid #d9d9d9}
+	#s-dialer .cr,#s-dialer .gps-icon{color:#000000}
+	#s-dialer .sig span{background:#000000}
+	#s-dialer .bat{border-color:#000000}
+	#s-dialer .bf{background:#000000}
+	#s-dialer .skb{background:#ffffff;color:#000000;border-top:1px solid #d9d9d9}
+	#s-dialer .sk{color:#000000}
+	#s-dialer .body,
+	#s-dialer .dialer-body{flex:1;background:#ffffff!important;color:#000000!important;display:flex;flex-direction:column;justify-content:flex-start;padding:10px 8px 6px}
+	#s-dialer .dialer-top{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:0}
+	#s-dialer .dialer-label{display:none}
+	#s-dialer .dialer-number{min-height:49px;font-size:34.56px;line-height:1.08;font-weight:500;color:#000000;letter-spacing:.03em;text-align:left;word-break:break-all;padding:0 4px;width:100%}
+	#s-dialer .dialer-hint{display:none}
+	#s-dialer .dialer-bottom{display:none}
+	#s-dialer .dialer-callhint{display:none}
+
+/* ══════════════════════════════════════════
+   EDIT PANEL
+═══════════════════════════════════════════ */
+.edit-panel{flex:1;min-width:300px;max-width:460px;background:#fff;border-radius:12px;border:1px solid #dde;box-shadow:0 2px 12px rgba(0,0,0,.08);overflow:hidden;display:flex;flex-direction:column}
+.tabs{background:#ffffff;border:1px solid #d9d9e6;border-radius:8px;padding:8px}
+.tabs .tab{background:#ffffff;color:#1a2a3a;border:1px solid #d9d9e6}
+.tabs .tab.active{background:#f3f6fb;color:#1a3a5c;border-color:#9fb6d1}
+.export-bar{width:100%;max-width:1160px;background:#ffffff;border:1px solid #dde;border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ep-header{background:#1a3a5c;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ep-title{font-size:12px;font-weight:700;color:#fff;letter-spacing:.06em;text-transform:uppercase}
+.ep-badge{font-size:9px;background:rgba(255,255,255,.2);color:#a8d0e8;border-radius:8px;padding:2px 7px}
+.ep-tabs{display:flex;background:#f4f6fa;border-bottom:1px solid #dde;flex-shrink:0}
+.ep-tab{flex:1;padding:7px 4px;font-size:9px;font-weight:700;color:#5a7a9a;text-align:center;cursor:pointer;border-bottom:2px solid transparent;transition:color .12s;letter-spacing:.03em}
+.ep-tab.active{color:#1a3a5c;border-bottom-color:#1a3a5c;background:#fff}
+.ep-pane{display:none;flex-direction:column;gap:0;overflow-y:auto;flex:1}
+.ep-pane.active{display:flex}
+.ep-pane::-webkit-scrollbar{width:4px}
+.ep-pane::-webkit-scrollbar-thumb{background:#ccd;border-radius:2px}
+.ep-section{border-bottom:1px solid #eef}
+.ep-section-head{background:#f8f9fb;padding:7px 12px;font-size:9px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;display:flex;justify-content:space-between;align-items:center;user-select:none}
+.ep-section-head:hover{background:#eef2f8}
+.ep-section-body{padding:8px 12px;display:flex;flex-direction:column;gap:7px}
+.ep-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ep-label{font-size:10px;color:#4a6a8a;font-weight:600;min-width:72px;flex-shrink:0}
+.ep-input{flex:1;min-width:60px;font-size:11px;border:1px solid #d0dce8;border-radius:4px;padding:4px 7px;background:#f9fafc;color:#1a2a3a;outline:none;transition:border .15s}
+.ep-input:focus{border-color:#4a9fd4;background:#fff}
+.ep-color{width:28px;height:28px;border-radius:4px;border:1px solid #ccd;cursor:pointer;padding:0;flex-shrink:0}
+.ep-select{flex:1;font-size:10px;border:1px solid #d0dce8;border-radius:4px;padding:4px 7px;background:#f9fafc;color:#1a2a3a;outline:none}
+.ep-btn{background:#1a3a5c;color:#fff;border:none;border-radius:4px;padding:4px 10px;font-size:10px;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap}
+.ep-btn:hover{background:#2a5a8c}
+.ep-btn.danger{background:#b02020}.ep-btn.danger:hover{background:#d03030}
+.ep-btn.success{background:#1a7a1a}.ep-btn.success:hover{background:#2a9a2a}
+.ep-btn.full{width:100%;padding:8px;font-size:11px}
+.ep-divider{height:1px;background:#eef}
+.ep-hint{font-size:9px;color:#8aaacc;font-style:italic}
+.ep-toggle{width:36px;height:18px;background:#1a7a1a;border-radius:9px;position:relative;cursor:pointer;flex-shrink:0}
+.ep-toggle::after{content:'';position:absolute;width:13px;height:13px;background:#fff;border-radius:50%;top:2.5px;right:2.5px;transition:right .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.ep-toggle.off{background:#bbb}
+.ep-toggle.off::after{right:auto;left:2.5px}
+.ep-chip{background:#e8f0fa;border:1px solid #c0d0e8;border-radius:10px;padding:3px 7px;font-size:9px;color:#1a3a5c;font-weight:600;cursor:pointer;white-space:nowrap}
+.ep-chip:hover{background:#d0e4fa}
+.ep-chip.sel{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.ep-chips{display:flex;flex-wrap:wrap;gap:4px}
+.ep-slider{flex:1;cursor:pointer}
+.ep-val{font-size:10px;color:#1a3a5c;font-weight:700;min-width:28px;text-align:right}
+/* KEYPAD EDIT */
+.kp-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.kp-cell{background:#f4f6fa;border:1px solid #d0dce8;border-radius:5px;padding:6px 8px}
+.kp-cell-label{font-size:8px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+/* contact list */
+.ct-row{display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid #f0f0f0}
+.ct-ico{font-size:14px;flex-shrink:0;cursor:pointer}
+.ct-name{flex:1;font-size:11px;font-weight:700;color:#1a2a3a}
+.ct-role{font-size:8px;color:#6a8aaa}
+.ct-del{font-size:10px;cursor:pointer;color:#cc4444;padding:2px 4px;border-radius:3px}
+.ct-del:hover{background:#ffe0e0}
+/* reminder list */
+.rem-row{display:flex;align-items:flex-start;gap:5px;padding:5px 0;border-bottom:1px solid #f0f0f0}
+.rem-ico{font-size:14px;flex-shrink:0}
+.rem-info{flex:1}
+.rem-name{font-size:10px;font-weight:700;color:#1a2a3a}
+.rem-time{font-size:8px;color:#6a8aaa}
+.rem-del{font-size:10px;cursor:pointer;color:#cc4444;padding:2px 4px;border-radius:3px}
+.rem-del:hover{background:#ffe0e0}
+/* sms template editor */
+.tmpl-row{display:flex;align-items:center;gap:5px;padding:3px 0;border-bottom:1px solid #f0f0f0}
+.tmpl-txt{flex:1;font-size:10px;border:1px solid #d0dce8;border-radius:4px;padding:3px 6px;background:#f9fafc;outline:none}
+.tmpl-txt:focus{border-color:#4a9fd4}
+.tmpl-del{font-size:10px;cursor:pointer;color:#cc4444;padding:2px 4px}
+/* export */
+.export-bar{width:100%;max-width:1160px;background:#fff;border:1px solid #dde;border-radius:8px;padding:9px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.export-bar span{font-size:11px;color:#5a6a7a;flex:1;min-width:140px}
+.xbtn{background:#1a3a5c;color:#fff;border:none;border-radius:5px;padding:7px 14px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s;display:flex;align-items:center;gap:5px}
+.xbtn:hover{background:#2a5a8c}
+.xbtn.grn{background:#1a7a1a}.xbtn.grn:hover{background:#2a9a2a}
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a3a5c;color:#fff;border-radius:20px;padding:7px 18px;font-size:11px;font-weight:600;opacity:0;transition:all .3s;pointer-events:none;z-index:999;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.rpop-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.rpop-btn{min-width:52px;padding:4px 10px;border:1px solid #cfd8e3;border-radius:12px;background:#fff;color:#1a2a3a;font-size:10px;font-weight:700;cursor:pointer}
+.rpop-btn.ok{background:#1a7a1a;border-color:#1a7a1a;color:#fff}
+/* EDITABLE HIGHLIGHT */
+[data-editable]:hover{outline:1.5px dashed #4a9fd4;outline-offset:1px;cursor:text}
+[data-editable]:focus{outline:2px solid #1a88dd;background:rgba(74,159,212,.1)!important}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-nav" id="sNav">
+<div class="snav active" onclick="go('idle')">🏠 待机</div>
+<div class="snav" onclick="go('menu')">主菜单</div>
+<div class="snav" onclick="go('contacts')">联系人</div>
+<div class="snav" onclick="go('incoming')">📲 来电</div>
+<div class="snav" onclick="go('calling')">📞 通话</div>
+<div class="snav" onclick="go('sms')">✉️ 短信</div>
+<div class="snav" onclick="go('compose')">✏️ 写信</div>
+<div class="snav" onclick="go('calllog')">通话记录</div>
+<div class="snav" onclick="go('reminder')">提醒</div>
+<div class="snav" onclick="go('location')">位置</div>
+<div class="snav" onclick="go('sos1')">SOS确认</div>
+<div class="snav" onclick="go('sos2')">🆘 SOS呼叫中</div>
+<div class="snav" onclick="go('fall')">⚠️ 跌倒检测</div>
+<div class="snav" onclick="go('checkin')">✅ 报平安</div>
+<div class="snav" onclick="go('settings')">设置</div>
+<div class="snav" onclick="go('torch')">手电筒</div>
+</div>
+
+<div class="main">
+
+<!-- ════════════════════════════
+     PHONE DEVICE
+═════════════════════════════ -->
+<div class="phone-device">
+<div class="device-shell" id="deviceShell">
+  <div class="device-brand" id="brandText">Gigaset</div>
+
+  <!-- SCREEN -->
+  <div class="screen-bezel" id="screenBezel">
+
+    <!-- IDLE -->
+    <div class="screen active" id="s-idle">
+      <div class="sb" id="idleSB">
+        <div class="sb-left">
+          <span class="cr" data-editable contenteditable="true">GIGASET</span>
+          <div class="sig"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="sb-right">
+          <span class="gps-icon" id="gpsIcon" title="GPS状态" style="font-size:7px;font-weight:700;color:#4af;letter-spacing:.04em">GPS</span>
+          <div class="bat"><div class="bf"></div></div>
+        </div>
+      </div>
+      <div class="ibg" id="idleBg">
+        <div class="idle-block" id="iblk-clock" draggable="true" data-blk="clock">
+          <div class="ick" id="idleClock">12:18</div>
+          <div class="idt" id="idleDate" data-editable contenteditable="true">周二 2026-06-30</div>
+        </div>
+        <div class="idle-block" id="iblk-badges" draggable="true" data-blk="badges">
+          <div class="badges">
+            <div class="pill" onclick="go('calllog')"><span class="pi">📞</span><span class="pt2" id="missedBadge" data-editable contenteditable="true">未接 2</span></div>
+            <div class="pill" onclick="go('sms')"><span class="pi">✉️</span><span class="pt2" id="smsBadge" data-editable contenteditable="true">新消息 1</span></div>
+          </div>
+        </div>
+        <div class="idle-block" id="iblk-spacer" draggable="true" data-blk="spacer" style="flex:1"></div>
+      </div>
+      <div id="simNotice" style="background:#1a1000;border-top:1px solid #443300;padding:3px 6px;display:flex;align-items:center;justify-content:center;gap:4px;flex-shrink:0">
+        <span style="font-size:10px">⚠️</span>
+        <span style="font-size:9px;color:#ffcc44;font-weight:600;letter-spacing:.02em;text-align:center" id="simNoticeText" data-editable contenteditable="true">未插入 SIM 卡</span>
+      </div>
+      <div class="skb"><span class="sk sk-left" onclick="go('menu')" id="idleSKL" data-editable contenteditable="true">菜单</span><span class="sk sk-right" onclick="go('contacts')" id="idleSKR" data-editable contenteditable="true">联系人</span></div>
+    </div>
+
+    <!-- MENU -->
+    <div class="screen" id="s-menu">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body" id="menuBody">
+        <div class="tb" id="menuTitle" data-editable contenteditable="true">主菜单</div>
+        <div class="mg mg-single" id="menuGrid">
+          <div class="menu-arrow menu-arrow-up" id="menuArrowUp">▲</div>
+          <div class="menu-stage" id="menuStage" onclick="openCurrentMenuItem()">
+            <div class="menu-big-icon" id="menuBigIcon" data-editable contenteditable="true">👥</div>
+            <div class="menu-big-label" id="menuBigLabel" data-editable contenteditable="true">联系人</div>
+            <div class="menu-big-badge" id="menuBigBadge">2</div>
+          </div>
+          <div class="menu-arrow menu-arrow-down" id="menuArrowDown">▼</div>
+          <div class="menu-dots" id="menuDots"></div>
+        </div>
+      </div>
+      <div class="skb menu-skb"><span class="sk" onclick="openCurrentMenuItem()" id="menuSKL">OK</span><span class="sk" onclick="go('idle')" id="menuSKR">返回</span></div>
+    </div>
+
+
+    <!-- DIALER -->
+    <div class="screen" id="s-dialer">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body dialer-body">
+        <div class="dialer-top">
+                    <div class="dialer-number" id="dialerNumber"></div>
+        </div>
+        <div class="dialer-bottom"></div>
+      </div>
+      <div class="skb"><span class="sk" onclick="showDialerOptions()" id="dialerSKL">选项</span><span class="sk" id="dialerSKR">清除</span></div>
+    </div>
+
+    <!-- CONTACTS -->
+    <div class="screen" id="s-contacts">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> <span data-editable contenteditable="true">联系人</span></div>
+      <div class="lst" id="contactsLst">
+        <div class="row sel" onclick="go('calling')"><div class="ri" data-editable contenteditable="true">👩</div><div class="rm"><div class="rn" data-editable contenteditable="true">女儿</div><div class="rs" data-editable contenteditable="true">家人 · A键速拨</div></div><div style="width:5px;height:5px;background:#f0c040;border-radius:50%;flex-shrink:0"></div></div>
+        <div class="row" onclick="go('calling')"><div class="ri" data-editable contenteditable="true">👨</div><div class="rm"><div class="rn" data-editable contenteditable="true">儿子</div><div class="rs" data-editable contenteditable="true">家人 · B键速拨</div></div><div style="width:5px;height:5px;background:#f0c040;border-radius:50%;flex-shrink:0"></div></div>
+        <div class="row" onclick="go('calling')"><div class="ri" data-editable contenteditable="true">👴</div><div class="rm"><div class="rn" data-editable contenteditable="true">老伴</div><div class="rs" data-editable contenteditable="true">家人</div></div></div>
+        <div class="row" onclick="go('calling')"><div class="ri" data-editable contenteditable="true">🩺</div><div class="rm"><div class="rn" data-editable contenteditable="true">王医生</div><div class="rs" data-editable contenteditable="true">医生</div></div></div>
+        <div class="row" onclick="go('calling')"><div class="ri" data-editable contenteditable="true">👼</div><div class="rm"><div class="rn" data-editable contenteditable="true">护工小李</div><div class="rs" data-editable contenteditable="true">护工</div></div></div>
+        <div class="row"><div class="ri">🚑</div><div class="rm"><div class="rn" data-editable contenteditable="true">急救中心</div><div class="rs" data-editable contenteditable="true">紧急联系人</div></div></div>
+      </div></div>
+      <div class="skb"><span class="sk" onclick="showContactOptions()">选项</span><span class="sk" onclick="returnFromContacts()">返回</span></div>
+    </div>
+
+    <!-- INCOMING -->
+    <div class="screen" id="s-incoming">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="incbg" id="incomingBg">
+        <div class="inclbl" data-editable contenteditable="true">来电</div>
+        <div class="incav" id="incomingAv" data-editable contenteditable="true">👩</div>
+        <div><div class="incn" id="incomingName" data-editable contenteditable="true">女儿</div><div style="font-size:9px;color:#88cc88;text-align:center;margin-top:2px" data-editable contenteditable="true">家人 · 优先来电</div></div>
+      </div>
+      <div class="skb"><span class="sk" style="color:#44cc44" onclick="go('calling')">接听</span><span class="sk" style="color:#cc4444" onclick="go('idle')">拒绝</span></div>
+    </div>
+
+    <!-- CALLING -->
+    <div class="screen" id="s-calling">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body" style="background:#ffffff;align-items:center;justify-content:space-between;padding:8px 10px 6px">
+        <div style="font-size:8px;color:#4a6a8a;letter-spacing:.12em;text-transform:uppercase;font-weight:600" data-editable contenteditable="true">通话中</div>
+        <div class="cav" id="callingAv" data-editable contenteditable="true">👩</div>
+        <div><div class="cn" id="callingName" data-editable contenteditable="true">女儿</div><div style="font-size:9px;color:#6b7f92;text-align:center;margin-top:1px" data-editable contenteditable="true">家人</div></div>
+        <div class="ctmr" id="callTimer" style="color:#1a3a5c">00:00</div>
+        <div style="height:40px"></div>
+      </div>
+      <div class="skb"><span class="sk" onclick="toggleSpk()">免提</span><span class="sk" style="color:#cc4444" onclick="endCall()">挂断</span></div>
+    </div>
+
+    <!-- SMS LIST -->
+    <div class="screen" id="s-sms">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> <span data-editable contenteditable="true">短信</span></div>
+      <div class="lst" id="smsLst">
+        <div class="row" style="background:#f0f8ff" onclick="go('compose')">
+          <div style="width:22px;height:22px;border-radius:50%;background:#e0f0e0;border:1px solid #aac;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0" data-editable contenteditable="true">👩</div>
+          <div class="rm"><div style="display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:#1a2a3a" data-editable contenteditable="true">女儿</span><span style="font-size:7px;color:#8a9aaa" data-editable contenteditable="true">11:30</span></div><div style="font-size:8px;color:#4a6a8a;margin-top:1px" data-editable contenteditable="true">妈，今天下午我去接你，别出门等我哦</div></div>
+          <div style="width:5px;height:5px;background:#1a88dd;border-radius:50%;flex-shrink:0"></div>
+        </div>
+        <div class="row" onclick="go('compose')">
+          <div style="width:22px;height:22px;border-radius:50%;background:#e0e8f0;border:1px solid #aac;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0" data-editable contenteditable="true">🩺</div>
+          <div class="rm"><div style="display:flex;justify-content:space-between"><span style="font-size:11px;font-weight:700;color:#1a2a3a" data-editable contenteditable="true">王医生</span><span style="font-size:7px;color:#8a9aaa" data-editable contenteditable="true">昨天</span></div><div style="font-size:8px;color:#4a6a8a;margin-top:1px" data-editable contenteditable="true">您下周三上午10点有复诊预约</div></div>
+        </div>
+        <div class="row" style="opacity:.6">
+          <div style="width:22px;height:22px;border-radius:50%;background:#ffeee0;border:1px solid #cca;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0">⚠️</div>
+          <div class="rm"><div style="font-size:11px;font-weight:700;color:#8a4444" data-editable contenteditable="true">拦截短信 (2)</div><div style="font-size:8px;color:#8a8a8a;margin-top:1px" data-editable contenteditable="true">已自动拦截广告/诈骗短信</div></div>
+        </div>
+      </div></div>
+      <div class="skb"><span class="sk" onclick="go('compose')">OK</span><span class="sk" onclick="go('menu')">返回</span></div>
+    </div>
+
+    <!-- COMPOSE -->
+    <div class="screen" id="s-compose">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('sms')">◀</span> <span data-editable contenteditable="true">写短信</span></div>
+        <div style="padding:5px 7px;flex:1;display:flex;flex-direction:column;gap:4px;overflow:hidden;background:#f9fafc">
+          <div style="display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #d0dce8;border-radius:4px;padding:4px 7px;flex-shrink:0"><span style="font-size:8px;color:#5a8aaa;font-weight:700;text-transform:uppercase;flex-shrink:0">收件人</span><span style="font-size:10px;color:#1a2a3a;font-weight:600" data-editable contenteditable="true">👩 女儿</span></div>
+          <div style="font-size:7px;color:#5a8aaa;font-weight:700;text-transform:uppercase;letter-spacing:.08em;flex-shrink:0">快速模板</div>
+          <div id="tmplList" style="display:flex;flex-direction:column;gap:3px;overflow-y:auto">
+            <div class="tmpl sel" onclick="pickTmpl(this)">✅ 我在家了，放心</div>
+            <div class="tmpl" onclick="pickTmpl(this)">📞 请回我电话</div>
+            <div class="tmpl" onclick="pickTmpl(this)">🆘 我需要帮助，快来</div>
+            <div class="tmpl" onclick="pickTmpl(this)">❤️ 我很好，不用担心</div>
+            <div class="tmpl" onclick="pickTmpl(this)">🏥 我在医院，请来接我</div>
+          </div>
+        </div>
+      </div>
+      <div class="skb"><span class="sk" style="color:#44cc44" onclick="toast('短信已发送 ✓')">OK</span><span class="sk" onclick="go('menu')">取消</span></div>
+    </div>
+
+    <!-- CALL LOG -->
+    <div class="screen" id="s-calllog">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> <span data-editable contenteditable="true">通话记录</span></div>
+        <div class="ctabs"><div class="ctab active" onclick="clTab(this,'all')">全部</div><div class="ctab" onclick="clTab(this,'missed')">未接</div><div class="ctab" onclick="clTab(this,'dialed')">已拨</div><div class="ctab" onclick="clTab(this,'recv')">已接</div></div>
+        <div class="lst">
+          <div class="row" data-ct="missed"><div style="font-size:11px;width:14px;color:#cc2222;flex-shrink:0">📲</div><div class="rm"><div class="rn" data-editable contenteditable="true">女儿</div><div class="rs" data-editable contenteditable="true">今天 11:20 · 未接</div></div><div class="rr" style="color:#cc2222" data-editable contenteditable="true">未接</div></div>
+          <div class="row" data-ct="missed"><div style="font-size:11px;width:14px;color:#cc2222;flex-shrink:0">📲</div><div class="rm"><div class="rn" data-editable contenteditable="true">儿子</div><div class="rs" data-editable contenteditable="true">今天 09:45 · 未接</div></div><div class="rr" style="color:#cc2222" data-editable contenteditable="true">未接</div></div>
+          <div class="row" data-ct="dialed"><div style="font-size:11px;width:14px;color:#1a5aaa;flex-shrink:0">📞</div><div class="rm"><div class="rn" data-editable contenteditable="true">王医生</div><div class="rs" data-editable contenteditable="true">昨天 15:30</div></div><div class="rr" data-editable contenteditable="true">03:24</div></div>
+          <div class="row" data-ct="recv"><div style="font-size:11px;width:14px;color:#1a8a1a;flex-shrink:0">📲</div><div class="rm"><div class="rn" data-editable contenteditable="true">女儿</div><div class="rs" data-editable contenteditable="true">昨天 11:00</div></div><div class="rr" data-editable contenteditable="true">08:12</div></div>
+        </div>
+      </div>
+      <div class="skb"><span class="sk" onclick="toast('可删除当前记录')">OK</span><span class="sk" onclick="go('menu')">返回</span></div>
+    </div>
+
+    <!-- REMINDER -->
+    <div class="screen" id="s-reminder">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body" style="position:relative"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> <span data-editable contenteditable="true">今日提醒</span></div>
+        <div class="lst" id="reminderLst">
+          <div class="row sel" data-rem-type="medicine" data-rem-name="阿司匹林 100mg" data-rem-desc="08:00 · 每天早晨" data-rem-detail="每天早晨 08:00 · 饭后服用" data-rem-state="未处理" onclick="selectReminder(this)"><div class="ri">💊</div><div class="rm"><div class="rn" data-editable contenteditable="true">阿司匹林 100mg</div><div class="rs" data-editable contenteditable="true">08:00 · 每天早晨</div></div><div class="rist miss" data-editable contenteditable="true">未处理</div></div>
+          <div class="row" data-rem-type="medicine" data-rem-name="降压药 5mg" data-rem-desc="12:00 · 每天午餐后" data-rem-detail="每天中午 12:00 · 午餐后服用" data-rem-state="待处理" onclick="selectReminder(this)"><div class="ri">💊</div><div class="rm"><div class="rn" data-editable contenteditable="true">降压药 5mg</div><div class="rs" data-editable contenteditable="true">12:00 · 每天午餐后</div></div><div class="rist pend" data-editable contenteditable="true">待处理</div></div>
+          <div class="row" data-rem-type="appointment" data-rem-name="王医生复诊" data-rem-desc="周三 10:00" data-rem-detail="周三 10:00 · 门诊复诊提醒" data-rem-state="待处理" onclick="selectReminder(this)"><div class="ri">🏥</div><div class="rm"><div class="rn" data-editable contenteditable="true">王医生复诊</div><div class="rs" data-editable contenteditable="true">周三 10:00</div></div><div class="rist pend" data-editable contenteditable="true">待处理</div></div>
+          <div class="row" data-rem-type="medicine" data-rem-name="维生素C" data-rem-desc="20:00 · 每天晚上" data-rem-detail="每天晚上 20:00 · 饭后服用" data-rem-state="已完成" onclick="selectReminder(this)"><div class="ri">💊</div><div class="rm"><div class="rn" data-editable contenteditable="true">维生素C</div><div class="rs" data-editable contenteditable="true">20:00 · 每天晚上</div></div><div class="rist done" data-editable contenteditable="true">已完成</div></div>
+        </div>
+        <div class="rpop hidden" id="rPop">
+          <div class="rcard"><div class="rco" id="rco">?</div><div class="rct" id="rct">提醒确认</div><div class="rcn" id="rcn" data-editable contenteditable="true">阿司匹林 100mg</div><div class="rcd" id="rcd" data-editable contenteditable="true">是否确认已处理该提醒？</div><div class="rbs" id="rbs"></div></div>
+        </div>
+      </div>
+      <div class="skb"><span class="sk" onclick="triggerReminderPrimary()" id="reminderSKL">OK</span><span class="sk" onclick="triggerReminderSecondary()" id="reminderSKR">取消</span></div>
+    </div>
+
+    <!-- LOCATION -->
+    <div class="screen" id="s-location">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> 📍 <span data-editable contenteditable="true">我在哪里</span></div>
+        <div class="mapa" id="mapArea">
+          <div class="mapbg"></div>
+          <div class="rh" style="top:38%"></div><div class="rh" style="top:64%"></div>
+          <div class="rv" style="left:30%"></div><div class="rv" style="left:65%"></div>
+          <div class="lring" style="left:48%;top:51%"></div>
+          <div class="ldot" style="left:48%;top:51%"></div>
+          <div style="position:absolute;top:34%;left:5%;font-size:6px;color:#6a5a20;font-weight:700" data-editable contenteditable="true">长安街</div>
+          <div style="position:absolute;top:60%;left:5%;font-size:6px;color:#6a5a20;font-weight:700" data-editable contenteditable="true">建国路</div>
+          <div style="position:absolute;left:52%;top:41%;font-size:7px;color:#fff;font-weight:800;background:rgba(26,88,180,.9);padding:2px 4px;border-radius:3px;white-space:nowrap" data-editable contenteditable="true">📍 您在这里</div>
+        </div>
+        <div class="locinfo"><div class="locaddr" id="locAddr" data-editable contenteditable="true">朝阳路128号，朝阳区</div><div class="loctime"><span class="d">●</span><span id="locTime" data-editable contenteditable="true">位置已更新：刚刚</span></div></div>
+      </div>
+      <div class="skb"><span class="sk" onclick="toast('位置已刷新')">OK</span><span class="sk" onclick="go('menu')">返回</span></div>
+    </div>
+
+    <!-- SOS 1 -->
+    <div class="screen" id="s-sos1">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="sosbg" id="sosBg">
+        <div class="sosico">⚠️</div>
+        <div><div style="font-size:14px;font-weight:800;color:#ff5555;letter-spacing:.06em" id="sosTitle" data-editable contenteditable="true">正在求救</div><div style="font-size:9px;color:#ffaaaa;margin-top:2px" data-editable contenteditable="true">倒计时结束后自动发出</div></div>
+        <div class="sosc" id="sosCount">8</div>
+        <button class="soscb" onclick="cancelSOS()" id="sosCancelBtn" data-editable contenteditable="true">✋ 我没事 · 取消</button>
+      </div>
+      <div class="skb"><span class="sk" style="color:#ff6666" onclick="cancelSOS()">取消</span><span class="sk" style="color:#ff6666" onclick="go('sos2')">立即发送</span></div>
+    </div>
+
+    <!-- SOS 2 -->
+    <div class="screen" id="s-sos2">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="sosbg" style="background:#1a0505">
+        <div style="font-size:16px;font-weight:800;color:#ff5555;letter-spacing:.04em" data-editable contenteditable="true">🆘 SOS 求救中</div>
+        <div style="text-align:center"><div style="font-size:13px;font-weight:700;color:#fff" data-editable contenteditable="true">正在呼叫：女儿</div><div style="font-size:8px;color:#ffaaaa;margin-top:2px" data-editable contenteditable="true">第 1 位，共 3 位联系人</div></div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center"><div class="chip" data-editable contenteditable="true">📱 短信已发送 ✓</div><div class="chip" data-editable contenteditable="true">位置已附加 ✓</div></div>
+        <div style="font-size:8px;color:#ffaaaa;text-align:center;line-height:1.5" data-editable contenteditable="true">☁️ 已通知家人 GigaCare App</div>
+        <button class="soscb" onclick="go('idle')" data-editable contenteditable="true">📵 取消求救</button>
+      </div>
+      <div class="skb"><span class="sk" style="color:#cc4444" onclick="go('idle')">取消</span><span class="sk" style="color:#ff6666">呼叫中...</span></div>
+    </div>
+
+    <!-- FALL -->
+    <div class="screen" id="s-fall">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="fallbg">
+        <div class="fallico">🚨</div>
+        <div><div style="font-size:12px;font-weight:800;color:#ffcc44;line-height:1.2" data-editable contenteditable="true">检测到您可能摔倒了</div><div style="font-size:8px;color:#ccaa33;margin-top:2px" data-editable contenteditable="true">您还好吗？</div></div>
+        <div class="fallc" id="fallCount">8</div>
+        <div style="font-size:7px;color:#aa8833" data-editable contenteditable="true">秒后自动求救</div>
+        <button class="fallok" onclick="go('idle')" data-editable contenteditable="true">✅ 我没事，不要求救</button>
+      </div>
+      <div class="skb"><span class="sk" style="color:#44cc44" onclick="go('idle')">我没事</span><span class="sk" style="color:#ff6666" onclick="go('sos2')">立即求救</span></div>
+    </div>
+
+    <!-- CHECKIN -->
+    <div class="screen" id="s-checkin">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="cibg" id="checkinBg">
+        <div class="ciico">✅</div>
+        <div style="font-size:16px;font-weight:800;color:#88ff88" data-editable contenteditable="true">已告诉家人</div>
+        <div style="font-size:9px;color:#44cc88" data-editable contenteditable="true">家人已收到您的报平安信息</div>
+        <div style="font-size:8px;color:#2a6a2a;margin-top:3px" data-editable contenteditable="true">3秒后自动返回...</div>
+      </div>
+      <div class="skb"><span class="sk" onclick="go('idle')">OK</span><span class="sk" onclick="go('menu')">取消</span></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="screen" id="s-settings">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body"><div class="tb"><span class="bk" onclick="go('menu')">◀</span> <span data-editable contenteditable="true">设置</span></div>
+        <div class="lst" style="background:#fff">
+          <div class="sct" data-editable contenteditable="true">显示</div>
+          <div class="row"><div class="ri">🔤</div><div class="rm"><div class="rn" data-editable contenteditable="true">大字模式</div></div><div class="stg" onclick="this.classList.toggle('off')"></div></div>
+          <div class="row"><div class="ri">🌗</div><div class="rm"><div class="rn" data-editable contenteditable="true">高对比度</div></div><div class="stg" onclick="this.classList.toggle('off')"></div></div>
+          <div class="row"><div class="ri">☀️</div><div class="rm"><div class="rn" data-editable contenteditable="true">屏幕亮度</div></div><div class="rr" data-editable contenteditable="true">80%</div></div>
+          <div class="sct" data-editable contenteditable="true">音频</div>
+          <div class="row"><div class="ri">🔔</div><div class="rm"><div class="rn" data-editable contenteditable="true">超大铃声</div></div><div class="stg" onclick="this.classList.toggle('off')"></div></div>
+          <div class="row"><div class="ri">🔊</div><div class="rm"><div class="rn" data-editable contenteditable="true">通话音量</div></div><div class="rr" data-editable contenteditable="true">8/10</div></div>
+          <div class="sct" data-editable contenteditable="true">无障碍</div>
+          <div class="row"><div class="ri">🗣️</div><div class="rm"><div class="rn" data-editable contenteditable="true">菜单朗读</div></div><div class="stg off" onclick="this.classList.toggle('off')"></div></div>
+          <div class="row"><div class="ri">🎙️</div><div class="rm"><div class="rn" data-editable contenteditable="true">语音控制</div></div><div class="stg off" onclick="this.classList.toggle('off')"></div></div>
+          <div class="sct" data-editable contenteditable="true">SOS与安全</div>
+          <div class="row"><div class="ri">⏱️</div><div class="rm"><div class="rn" data-editable contenteditable="true">SOS取消窗口</div></div><div class="rr" id="settingsSosWindow" data-editable contenteditable="true">8秒</div></div>
+          <div class="row"><div class="ri">📍</div><div class="rm"><div class="rn" data-editable contenteditable="true">SOS附加位置</div></div><div class="stg" onclick="this.classList.toggle('off')"></div></div>
+          <div class="row"><div class="ri">🚶</div><div class="rm"><div class="rn" data-editable contenteditable="true">跌倒检测</div></div><div class="stg" onclick="this.classList.toggle('off')"></div></div>
+          <div class="sct" data-editable contenteditable="true">速拨</div>
+          <div class="row"><div class="ri">🅰️</div><div class="rm"><div class="rn" data-editable contenteditable="true">A键速拨</div></div><div class="rr" id="speedDialA" data-editable contenteditable="true">女儿</div></div>
+          <div class="row"><div class="ri">🅱️</div><div class="rm"><div class="rn" data-editable contenteditable="true">B键速拨</div></div><div class="rr" id="speedDialB" data-editable contenteditable="true">儿子</div></div>
+        </div>
+      </div>
+      <div class="skb"><span class="sk" onclick="toast('可修改当前设置')">OK</span><span class="sk" onclick="go('menu')">返回</span></div>
+    </div>
+
+    <!-- TORCH -->
+    <div class="screen" id="s-torch">
+      <div class="sb"><div class="sb-left"><span class="cr" data-editable contenteditable="true">GIGASET</span><div class="sig"><span></span><span></span><span></span><span></span></div></div><div class="sb-right"><span class="gps-icon" title="GPS">📍</span><div class="bat"><div class="bf"></div></div></div></div>
+      <div class="body" style="align-items:center;justify-content:center;gap:10px;" id="torchBody">
+        <div style="font-size:44px" id="torchIcon">💡</div>
+        <div style="font-size:13px;font-weight:800;color:#1a3a5c" id="torchTxt" data-editable contenteditable="true">手电筒 · 开启中</div>
+        <button style="background:#1a3a5c;border:none;border-radius:7px;padding:7px 22px;font-size:10px;font-weight:800;color:#fff;cursor:pointer" onclick="toggleTorch()" id="torchBtn">关闭手电筒</button>
+      </div>
+      <div class="skb"><span class="sk" onclick="toggleTorch()">OK</span><span class="sk" onclick="go('menu')">返回</span></div>
+    </div>
+
+  </div><!-- /screen-bezel -->
+
+  <!-- ══ PHYSICAL KEYPAD ══ -->
+  <div class="keypad">
+
+    <!-- Row 1: Green (Menu/OK) + Red (Contacts) only -->
+    <div class="key-row-top">
+      <div>
+        <button class="kbtn-call" onclick="greenKey()" title="绿键：Menu / OK / 接听">
+          <div class="call-stripe"></div>
+          <div class="call-icon">📞</div>
+        </button>
+        <div style="text-align:center;font-size:6px;color:#555;margin-top:2px" id="greenKeyLbl">Menu / OK</div>
+      </div>
+
+      <!-- NAV OVAL: ▲ / ▼ only -->
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="nav-oval" title="导航键：▲ ▼">
+          <div class="nav-btn up" onclick="navUp()">▲</div>
+          <div class="nav-btn dn" onclick="navDown()">▼</div>
+        </div>
+        <div style="text-align:center;font-size:6px;color:#444;margin-top:2px">导航</div>
+      </div>
+
+      <div>
+        <button class="kbtn-call" onclick="redKeyPress()" title="红键：Contacts / 挂断">
+          <div class="call-stripe red"></div>
+          <div class="call-icon" style="filter:hue-rotate(180deg)">📵</div>
+        </button>
+        <div style="text-align:center;font-size:6px;color:#555;margin-top:2px" id="redKeyLbl">Contacts</div>
+      </div>
+    </div>
+
+    <!-- Row AB -->
+    <div class="key-row-ab">
+      <button class="kbtn-ab" onclick="pressA()" title="A键：速拨联系人A">
+        <span>A</span><span class="ab-sub" id="aBtnSub">速拨</span>
+      </button>
+      <button class="kbtn-ab" onclick="pressB()" title="B键：速拨联系人B">
+        <span>B</span><span class="ab-sub" id="bBtnSub">速拨</span>
+      </button>
+    </div>
+
+    <!-- Numpad -->
+    <div class="numpad">
+      <button class="kbtn-num" onclick="numPress('1')" title="1"><div class="num-main">1</div><div class="num-sub">voicemail</div></button>
+      <button class="kbtn-num" onclick="numPress('2')" title="2"><div class="num-main">2</div><div class="num-sub">ABC</div></button>
+      <button class="kbtn-num" onclick="numPress('3')" title="3"><div class="num-main">3</div><div class="num-sub">DEF</div></button>
+      <button class="kbtn-num" onclick="numPress('4')" title="4"><div class="num-main">4</div><div class="num-sub">GHI</div></button>
+      <button class="kbtn-num" onclick="numPress('5')" title="5"><div class="num-main">5</div><div class="num-sub">JKL</div></button>
+      <button class="kbtn-num" onclick="numPress('6')" title="6"><div class="num-main">6</div><div class="num-sub">MNO</div></button>
+      <button class="kbtn-num" onclick="numPress('7')" title="7"><div class="num-main">7</div><div class="num-sub">PQ RS</div></button>
+      <button class="kbtn-num" onclick="numPress('8')" title="8"><div class="num-main">8</div><div class="num-sub">TUV</div></button>
+      <button class="kbtn-num" onclick="numPress('9')" title="9"><div class="num-main">9</div><div class="num-sub">WX YZ</div></button>
+      <button class="kbtn-num" onclick="numPress('*')" title="*"><div class="num-main" style="font-size:11px">+*</div></button>
+      <button class="kbtn-num" onclick="numPress('0')" title="0"><div class="num-main">0</div><div class="num-sub">_</div></button>
+      <button class="kbtn-num" onclick="numPress('#')" title="#"><div class="num-main" style="font-size:10px"># 🔔</div></button>
+    </div>
+
+  </div><!-- /keypad -->
+</div><!-- /device-shell -->
+</div><!-- /phone-device -->
+
+<!-- ════════════════════════════
+     EDIT PANEL
+═════════════════════════════ -->
+<div class="edit-panel" id="editPanel">
+  <div class="ep-header">
+    <span class="ep-title">🎨 在线编辑器</span>
+    <span class="ep-badge">点击屏幕文字可直接编辑</span>
+  </div>
+  <!-- TABS -->
+  <div class="ep-tabs">
+    <div class="ep-tab active" onclick="epTab(this,'pane-global')">🎨 全局</div>
+    <div class="ep-tab" onclick="epTab(this,'pane-screens')">📱 界面</div>
+    <div class="ep-tab" onclick="epTab(this,'pane-keys')">⌨️ 按键</div>
+    <div class="ep-tab" onclick="epTab(this,'pane-data')">📋 内容</div>
+    <div class="ep-tab" onclick="epTab(this,'pane-export')">💾 导出</div>
+  </div>
+
+  <!-- ── PANE: GLOBAL ── -->
+  <div class="ep-pane active" id="pane-global">
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🎨 主题颜色</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">品牌主色</span><input type="color" class="ep-color" value="#1a3a5c" oninput="applyThemeColor('primary',this.value)"><input class="ep-input" style="max-width:72px" value="#1a3a5c" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){applyThemeColor('primary',this.value)}"></div>
+        <div class="ep-row"><span class="ep-label">强调蓝</span><input type="color" class="ep-color" value="#4a9fd4" oninput="applyThemeColor('accent',this.value)"><input class="ep-input" style="max-width:72px" value="#4a9fd4" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){applyThemeColor('accent',this.value)}"></div>
+        <div class="ep-row"><span class="ep-label">SOS红</span><input type="color" class="ep-color" id="cSOS" value="#ff6666" oninput="document.querySelectorAll('.sosc').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">成功绿</span><input type="color" class="ep-color" value="#1a7a1a" oninput="document.querySelectorAll('.stg:not(.off),.ians,.rbtk,.fallok,.soscb').forEach(e=>e.style.background=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">预设主题</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="applyTheme(this,'#1a3a5c','#4a9fd4')">深蓝</div>
+            <div class="ep-chip" onclick="applyTheme(this,'#3a1a5c','#9f4ad4')">深紫</div>
+            <div class="ep-chip" onclick="applyTheme(this,'#1a5c2a','#4ad46a')">深绿</div>
+            <div class="ep-chip" onclick="applyTheme(this,'#5c2a1a','#d48a4a')">深橙</div>
+            <div class="ep-chip" onclick="applyTheme(this,'#111','#aaa')">黑白</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>品牌设置</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">品牌名称</span><input class="ep-input" id="brandInput" value="Gigaset" oninput="setBrand(this.value)"></div>
+        <div class="ep-row"><span class="ep-label">状态栏品牌</span><input class="ep-input" id="statusBrand" value="GIGASET" oninput="document.querySelectorAll('.cr').forEach(e=>{if(!e.dataset.edited)e.textContent=this.value})"></div>
+        <div class="ep-row"><span class="ep-label">品牌字颜色</span><input type="color" class="ep-color" value="#1a3a5c" oninput="document.querySelectorAll('.cr').forEach(e=>e.style.color=this.value)"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>📐 设备外壳</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">外壳颜色</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setShell(this,'linear-gradient(160deg,#2a2a3a,#1a1a28)')">深蓝黑</div>
+            <div class="ep-chip" onclick="setShell(this,'linear-gradient(160deg,#3a2a2a,#281a1a)')">深棕</div>
+            <div class="ep-chip" onclick="setShell(this,'linear-gradient(160deg,#2a3a2a,#1a281a)')">深绿</div>
+            <div class="ep-chip" onclick="setShell(this,'linear-gradient(160deg,#1a1a1a,#0a0a0a)')">纯黑</div>
+            <div class="ep-chip" onclick="setShell(this,'linear-gradient(160deg,#c0b89a,#a8a085)')">香槟</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">导航环颜色</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setNavRing(this,'#c8a040')">金色</div>
+            <div class="ep-chip" onclick="setNavRing(this,'#888')">银色</div>
+            <div class="ep-chip" onclick="setNavRing(this,'#4a9fd4')">蓝色</div>
+            <div class="ep-chip" onclick="setNavRing(this,'#cc3333')">红色</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">按键底色</span><input type="color" class="ep-color" value="#111111" oninput="document.querySelectorAll('.kbtn-call,.kbtn-ab,.kbtn-num').forEach(e=>e.style.background=this.value)"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🔤 字体排版</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">联系人字号</span>
+          <div class="ep-chips">
+            <div class="ep-chip" onclick="setFontSize('.rn','10px')">10px</div>
+            <div class="ep-chip sel" onclick="setFontSize('.rn','11px')">11px</div>
+            <div class="ep-chip" onclick="setFontSize('.rn','13px')">13px</div>
+            <div class="ep-chip" onclick="setFontSize('.rn','15px')">15px</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">副文字颜色</span><input type="color" class="ep-color" value="#5a7a9a" oninput="document.querySelectorAll('.rs').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">标题文字色</span><input type="color" class="ep-color" value="#ffffff" oninput="document.querySelectorAll('.tb').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">联系人粗细</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setFontWeight('.rn','700')">粗体</div>
+            <div class="ep-chip" onclick="setFontWeight('.rn','500')">中等</div>
+            <div class="ep-chip" onclick="setFontWeight('.rn','400')">普通</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pane-global -->
+
+  <!-- ── PANE: SCREENS ── -->
+  <div class="ep-pane" id="pane-screens">
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🏠 待机界面</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">背景渐变</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setIdleBg(this,'linear-gradient(180deg,#0e2235,#1a4a7a)')">深蓝</div>
+            <div class="ep-chip" onclick="setIdleBg(this,'linear-gradient(180deg,#1a0505,#3a0a0a)')">深红</div>
+            <div class="ep-chip" onclick="setIdleBg(this,'linear-gradient(180deg,#0a1e0a,#1a4a1a)')">深绿</div>
+            <div class="ep-chip" onclick="setIdleBg(this,'linear-gradient(180deg,#1a1a30,#2a2a50)')">深紫</div>
+            <div class="ep-chip" onclick="setIdleBg(this,'#111')">纯黑</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">时钟大小</span>
+          <div class="ep-chips">
+            <div class="ep-chip" onclick="setClockSize(this,'30px')">小</div>
+            <div class="ep-chip sel" onclick="setClockSize(this,'38px')">中</div>
+            <div class="ep-chip" onclick="setClockSize(this,'46px')">大</div>
+            <div class="ep-chip" onclick="setClockSize(this,'54px')">超大</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">时钟颜色</span><input type="color" class="ep-color" value="#ffffff" oninput="document.getElementById('idleClock').style.color=this.value"></div>
+        <div class="ep-row"><span class="ep-label">未接来电</span><input class="ep-input" value="未接 2" oninput="document.getElementById('missedBadge').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">新短信</span><input class="ep-input" value="新消息 1" oninput="document.getElementById('smsBadge').textContent=this.value"></div>
+        <div class="ep-divider"></div>
+        <div class="ep-row"><span class="ep-label">左软键</span><input class="ep-input" value="菜单" oninput="document.getElementById('idleSKL').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">右软键</span><input class="ep-input" value="联系人" oninput="document.getElementById('idleSKR').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">SIM提示文字</span><input class="ep-input" value="未插入 SIM 卡" oninput="document.getElementById('simNoticeText').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">显示SIM提示</span><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" checked onchange="document.getElementById('simNotice').style.display=this.checked?'flex':'none'"> <span style="font-size:9px;color:#8a9aaa">显示/隐藏</span></label></div>
+        <div class="ep-row"><span class="ep-label">GPS状态</span><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" checked onchange="document.querySelectorAll('.gps-icon').forEach(e=>e.classList.toggle('off',!this.checked))"> <span style="font-size:9px;color:#8a9aaa">📍 已定位 / 灰色=无信号</span></label></div>
+        <div style="font-size:9px;color:#7a9aaa;margin:8px 0 4px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">↕ 组件顺序（拖拽排列）</div>
+        <div class="reorder-list" id="idleReorderList">
+          <div class="reorder-item" draggable="true" data-target="iblk-clock">
+            <span class="drag-handle">⠿</span>
+            <label style="display:flex;align-items:center;gap:5px;flex:1">
+              <input type="checkbox" checked onchange="document.getElementById('iblk-clock').style.display=this.checked?'':'none'">
+              🕐 时钟 &amp; 日期
+            </label>
+          </div>
+          <div class="reorder-item" draggable="true" data-target="iblk-badges">
+            <span class="drag-handle">⠿</span>
+            <label style="display:flex;align-items:center;gap:5px;flex:1">
+              <input type="checkbox" checked onchange="document.getElementById('iblk-badges').style.display=this.checked?'':'none'">
+              🔔 未接 &amp; 新消息
+            </label>
+          </div>
+          <div class="reorder-item" draggable="true" data-target="iblk-spacer">
+            <span class="drag-handle">⠿</span>
+            <label style="display:flex;align-items:center;gap:5px;flex:1">
+              <input type="checkbox" checked onchange="document.getElementById('iblk-spacer').style.display=this.checked?'':'none'">
+              ⬜ 空白间距
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>主菜单</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">菜单标题</span><input class="ep-input" value="主菜单" oninput="document.getElementById('menuTitle').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">菜单背景</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setMgBg(this,'#f0f4f8')">浅灰</div>
+            <div class="ep-chip" onclick="setMgBg(this,'#fff')">纯白</div>
+            <div class="ep-chip" onclick="setMgBg(this,'#e8f0e8')">浅绿</div>
+            <div class="ep-chip" onclick="setMgBg(this,'#e8e8f8')">浅紫</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">通话角标</span><input class="ep-input" style="max-width:50px" value="2" oninput="setMenuBadge(1,this.value)"></div>
+        <div class="ep-row"><span class="ep-label">短信角标</span><input class="ep-input" style="max-width:50px" value="1" oninput="setMenuBadge(2,this.value)"></div>
+        <div class="ep-row"><span class="ep-label">上箭头位置</span><input type="range" class="ep-slider" min="-10" max="24" value="7" oninput="setMenuArrowOffset('up',this.value)"><span class="ep-val" id="menuArrowUpVal">7px</span></div>
+        <div class="ep-row"><span class="ep-label">下箭头位置</span><input type="range" class="ep-slider" min="-24" max="10" value="-10" oninput="setMenuArrowOffset('down',this.value)"><span class="ep-val" id="menuArrowDownVal">-10px</span></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>📲 来电界面</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">来电者头像</span><input class="ep-input" value="👩" oninput="document.getElementById('incomingAv').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">来电者姓名</span><input class="ep-input" value="女儿" oninput="document.getElementById('incomingName').textContent=this.value;document.getElementById('callingName').textContent=this.value;document.getElementById('callingAv').textContent=document.getElementById('incomingAv').textContent"></div>
+        <div class="ep-row"><span class="ep-label">背景颜色</span><input type="color" class="ep-color" value="#0a1e0a" oninput="document.getElementById('incomingBg').style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>SOS 设置</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">倒计时秒数</span><input type="range" class="ep-slider" min="3" max="20" value="8" oninput="setSosTimer(this.value)"><span class="ep-val" id="sosTimerVal">8s</span></div>
+        <div class="ep-row"><span class="ep-label">SOS主标题</span><input class="ep-input" value="正在求救" oninput="document.getElementById('sosTitle').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">取消按钮</span><input class="ep-input" value="✋ 我没事 · 取消" oninput="document.getElementById('sosCancelBtn').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">倒计时颜色</span><input type="color" class="ep-color" value="#ff6666" oninput="document.querySelectorAll('.sosc').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">SOS背景色</span><input type="color" class="ep-color" value="#1a0505" oninput="document.getElementById('sosBg').style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>📍 地图界面</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">地图底色</span>
+          <div class="ep-chips">
+            <div class="ep-chip sel" onclick="setMapBg(this,'#e8f0e0')">绿色</div>
+            <div class="ep-chip" onclick="setMapBg(this,'#e0e8f0')">蓝色</div>
+            <div class="ep-chip" onclick="setMapBg(this,'#f0ece0')">暖色</div>
+            <div class="ep-chip" onclick="setMapBg(this,'#1a2a1a')">暗色</div>
+          </div>
+        </div>
+        <div class="ep-row"><span class="ep-label">定位点颜色</span><input type="color" class="ep-color" value="#1a88dd" oninput="document.querySelector('.ldot').style.background=this.value"></div>
+        <div class="ep-row"><span class="ep-label">定位地址</span><input class="ep-input" value="朝阳路128号，朝阳区" oninput="document.getElementById('locAddr').textContent=this.value"></div>
+      </div>
+    </div>
+
+  </div><!-- /pane-screens -->
+
+  <!-- ── PANE: KEYS ── -->
+  <div class="ep-pane" id="pane-keys">
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🟢 绿键（Menu / OK / 接听）</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">短按功能</span>
+          <select class="ep-select" id="greenShort" onchange="updateKeyAction('greenShort',this.value)">
+            <option value="menu">打开菜单（Menu）</option>
+            <option value="calling">接听来电</option>
+            <option value="calllog">打开通话记录</option>
+          </select>
+        </div>
+        <div class="ep-row"><span class="ep-label">标签文字</span><input class="ep-input" value="Menu / OK" oninput="document.getElementById('greenKeyLbl').textContent=this.value">
+        <div class="ep-row"><span class="ep-label">条纹颜色</span><input type="color" class="ep-color" value="#22bb22" oninput="document.querySelector('.call-stripe:not(.red)').style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🔴 红键（Contacts / 挂断）</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">短按功能</span>
+          <select class="ep-select" id="redShort" onchange="updateKeyAction('redShort',this.value)">
+            <option value="contacts">打开联系人（Contacts）</option>
+            <option value="idle">返回主屏</option>
+            <option value="settings">打开设置</option>
+          </select>
+        </div>
+        <div class="ep-row"><span class="ep-label">标签文字</span><input class="ep-input" value="Contacts" oninput="document.getElementById('redKeyLbl').textContent=this.value">
+        <div class="ep-row"><span class="ep-label">条纹颜色</span><input type="color" class="ep-color" value="#cc2222" oninput="document.querySelector('.call-stripe.red').style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🅰️ A键速拨</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">速拨联系人</span><input class="ep-input" id="aContactName" value="女儿" oninput="document.getElementById('aBtnSub').textContent='→'+this.value;document.getElementById('speedDialA').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">长按激活</span><div class="ep-toggle" onclick="this.classList.toggle('off')" title="长按A键直接拨出"></div><span class="ep-hint">长按A键直接拨出</span></div>
+        <div class="ep-row"><span class="ep-label">A键背景</span><input type="color" class="ep-color" value="#111111" oninput="document.querySelectorAll('.kbtn-ab')[0].style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🅱️ B键速拨</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">速拨联系人</span><input class="ep-input" id="bContactName" value="儿子" oninput="document.getElementById('bBtnSub').textContent='→'+this.value;document.getElementById('speedDialB').textContent=this.value"></div>
+        <div class="ep-row"><span class="ep-label">长按激活</span><div class="ep-toggle" onclick="this.classList.toggle('off')" title="长按B键直接拨出"></div><span class="ep-hint">长按B键直接拨出</span></div>
+        <div class="ep-row"><span class="ep-label">B键背景</span><input type="color" class="ep-color" value="#111111" oninput="document.querySelectorAll('.kbtn-ab')[1].style.background=this.value"></div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🔵 导航键</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">▲ 上键动作</span>
+          <select class="ep-select" id="navUpAction">
+            <option value="prev">上移选中项</option>
+            <option value="vol+">增大音量</option>
+            <option value="bright+">增加亮度</option>
+          </select>
+        </div>
+        <div class="ep-row"><span class="ep-label">▼ 下键动作</span>
+          <select class="ep-select" id="navDownAction">
+            <option value="next">下移选中项</option>
+            <option value="vol-">降低音量</option>
+            <option value="bright-">降低亮度</option>
+          </select>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>🔢 数字键盘</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div class="ep-row"><span class="ep-label">按键颜色</span><input type="color" class="ep-color" value="#0e0e18" oninput="document.querySelectorAll('.kbtn-num').forEach(e=>e.style.background=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">数字颜色</span><input type="color" class="ep-color" value="#ffffff" oninput="document.querySelectorAll('.num-main').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">字母颜色</span><input type="color" class="ep-color" value="#5a7a9a" oninput="document.querySelectorAll('.num-sub').forEach(e=>e.style.color=this.value)"></div>
+        <div class="ep-row"><span class="ep-label">数字字号</span>
+          <div class="ep-chips">
+            <div class="ep-chip" onclick="setFontSize('.num-main','11px')">小</div>
+            <div class="ep-chip sel" onclick="setFontSize('.num-main','13px')">中</div>
+            <div class="ep-chip" onclick="setFontSize('.num-main','16px')">大</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pane-keys -->
+
+  <!-- ── PANE: DATA ── -->
+  <div class="ep-pane" id="pane-data">
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>联系人管理</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div id="contactManager"></div>
+        <div class="ep-divider" style="margin:4px 0"></div>
+        <div class="ep-row">
+          <input class="ep-input" id="newCtIco" value="👤" style="max-width:44px">
+          <input class="ep-input" id="newCtName" placeholder="姓名">
+          <input class="ep-input" id="newCtRole" placeholder="备注 (可选)">
+          <button class="ep-btn success" onclick="addContact()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>提醒事项管理</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div id="reminderManager"></div>
+        <div class="ep-divider" style="margin:4px 0"></div>
+        <div class="ep-row">
+          <input class="ep-input" id="newRemIco" value="💊" style="max-width:44px">
+          <input class="ep-input" id="newRemName" placeholder="提醒名称">
+          <input class="ep-input" id="newRemTime" placeholder="时间/周期">
+          <button class="ep-btn success" onclick="addReminder()">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>✉️ 短信模板管理</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <div id="tmplManager"></div>
+        <div class="ep-divider" style="margin:4px 0"></div>
+        <div class="ep-row">
+          <input class="ep-input" id="newTmpl" placeholder="新模板内容">
+          <button class="ep-btn success" onclick="addTmpl()">+</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pane-data -->
+
+  <!-- ── PANE: EXPORT ── -->
+  <div class="ep-pane" id="pane-export">
+    <div class="ep-section">
+      <div class="ep-section-head" onclick="toggle(this)"><span>导出与重置</span><span>▾</span></div>
+      <div class="ep-section-body">
+        <p class="ep-hint" style="line-height:1.5;margin-bottom:6px">导出后的 HTML 文件包含所有当前编辑内容，可独立打开，编辑面板会被移除，保留纯净原型。</p>
+        <button class="ep-btn success full" onclick="exportHTML()">导出编辑后的 HTML</button>
+        <div style="height:6px"></div>
+        <button class="ep-btn full" onclick="resetAll()">重置所有修改（刷新页面）</button>
+      </div>
+    </div>
+  </div><!-- /pane-export -->
+
+</div><!-- /edit-panel -->
+
+</div><!-- /main -->
+
+<!-- EXPORT BAR -->
+<div class="export-bar">
+<span>屏幕上带虚线框的文字均可直接点击编辑 · 右侧面板可完整调整颜色/布局/按键/数据</span>
+<button class="xbtn grn" onclick="exportHTML()">导出 HTML</button>
+<button class="xbtn" onclick="go('idle')">返回待机</button>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ── NAVIGATION ──
+var keyActions={greenShort:'menu',redShort:'contacts'};
+var menuItems=[{icon:'👥',label:'联系人',target:'contacts',badge:'',bg:'linear-gradient(180deg,#59a4ff,#1a5dbb)'},{icon:'📞',label:'通话记录',target:'calllog',badge:'2',bg:'linear-gradient(180deg,#52b6ff,#1976d2)'},{icon:'✉️',label:'短信',target:'sms',badge:'1',bg:'linear-gradient(180deg,#4fd6c2,#0f8f7e)'},{icon:'🆘',label:'SOS求救',target:'sos1',badge:'',bg:'linear-gradient(180deg,#ff7b7b,#d63b3b)'},{icon:'⏰',label:'提醒',target:'reminder',badge:'',bg:'linear-gradient(180deg,#ffbf66,#e48919)'},{icon:'📍',label:'我在哪里',target:'location',badge:'',bg:'linear-gradient(180deg,#78b8ff,#2767d8)'},{icon:'✅',label:'报平安',target:'checkin',badge:'',bg:'linear-gradient(180deg,#66d98f,#2a9d55)'},{icon:'💡',label:'手电筒',target:'torch',badge:'',bg:'linear-gradient(180deg,#ffd86a,#d6a313)'},{icon:'⚙️',label:'设置',target:'settings',badge:'',bg:'linear-gradient(180deg,#9aa8bd,#64748b)'}];
+var menuIndex=0;
+var lastContactsSource='idle';
+var dialerNumber='';
+var reminderConfirmOpen=false;
+var activeReminderAction='confirm';
+function go(n){
+  if(typeof idleNavMode!=='undefined'&&idleNavMode&&n!=='idle') exitIdleNav();
+  if(n==='contacts'){
+    var cur=document.querySelector('.screen.active');
+    lastContactsSource=(cur&&cur.id==='s-menu')?'menu':'idle';
+  }
+  if(n==='idle') menuIndex=0;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  var t=document.getElementById('s-'+n);if(t)t.classList.add('active');
+  document.querySelectorAll('.snav').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.snav').forEach(b=>{if((b.getAttribute('onclick')||'').includes("'"+n+"'"))b.classList.add('active')});
+  if(n==='menu')renderMenu();
+  if(n==='reminder')setTimeout(function(){initReminderSelection()},0);
+  if(t) initScreenSelection(t);
+  if(n==='calling')startCallTimer();
+  if(n==='sos1')startSOS();
+  if(n==='fall')startFall();
+  if(n==='checkin')setTimeout(()=>go('idle'),3000);
+}
+
+// ── CLOCK ──
+function tick(){
+  var n=new Date(),h=n.getHours().toString().padStart(2,'0'),m=n.getMinutes().toString().padStart(2,'0'),t=h+':'+m;
+  var ec=document.getElementById('idleClock');if(ec)ec.textContent=t;
+}
+tick();setInterval(tick,30000);
+window.addEventListener('load',bindDialerDeleteKey,{once:true});
+
+
+// ── PHYSICAL KEYS ──
+var idleNavMode=false;
+function enterIdleNav(){
+  idleNavMode=true;
+  var l=document.getElementById('idleSKL'),r=document.getElementById('idleSKR');
+  if(l)l.textContent='OK';
+  if(r)r.textContent='返回';
+}
+function exitIdleNav(){
+  idleNavMode=false;
+  var l=document.getElementById('idleSKL'),r=document.getElementById('idleSKR');
+  if(l)l.textContent='菜单';
+  if(r)r.textContent='联系人';
+  document.querySelectorAll('.pill.pill-sel').forEach(e=>e.classList.remove('pill-sel'));
+}
+function greenKey(){
+  var cur=document.querySelector('.screen.active');
+  if(cur&&cur.id==='s-calling'){endCall();return}
+  if(cur&&cur.id==='s-incoming'){go('calling');return}
+  if(cur&&cur.id==='s-dialer'){showDialerOptions();return}
+  if(cur&&cur.id==='s-reminder'){triggerReminderPrimary();return}
+  if(cur&&cur.id==='s-menu'){openCurrentMenuItem();return}
+  if(cur&&cur.id==='s-idle'){
+    var selPill=cur.querySelector('.pill.pill-sel');
+    if(selPill){
+      exitIdleNav();
+      selPill.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      return;
+    }
+  }
+  var act=keyActions.greenShort||'menu';
+  go(act);
+}
+function redKeyPress(){
+  var cur=document.querySelector('.screen.active');
+  if(!cur){go('idle');return}
+  if(cur.id==='s-calling'){endCall();return}
+  if(cur.id==='s-incoming'){go('idle');return}
+  if(cur.id==='s-menu'){go('idle');return}
+  if(cur.id==='s-dialer'){clearDialerDigit();return}
+  if(cur.id==='s-idle'&&idleNavMode){exitIdleNav();return;}
+  if(cur.id==='s-idle'){go('contacts');return}
+  if(cur.id==='s-sos1'){cancelSOS();return}
+  if(cur.id==='s-sos2'){go('idle');return}
+  if(cur.id==='s-fall'){clearInterval(fallIv);go('idle');toast('已取消');return}
+  if(cur.id==='s-reminder'){triggerReminderSecondary();return}
+  if(cur.id==='s-contacts'){returnFromContacts();return}
+  if(cur.id==='s-calllog'||cur.id==='s-sms'||cur.id==='s-compose'||cur.id==='s-location'||cur.id==='s-checkin'||cur.id==='s-settings'||cur.id==='s-torch'){go('menu');return}
+  var act=keyActions.redShort||'contacts';
+  go(act);
+}
+function pressA(){toast('A键: 速拨 → '+document.getElementById('aBtnSub').textContent);go('calling')}
+function pressB(){toast('B键: 速拨 → '+document.getElementById('bBtnSub').textContent);go('calling')}
+function initReminderSelection(){var list=document.getElementById('reminderLst');if(!list)return;var sel=list.querySelector('.row.sel')||list.querySelector('.row');if(sel){selectReminder(sel);ensureReminderVisible(sel)}}
+function ensureReminderVisible(el){if(!el)return;el.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function moveReminderSelection(dir){var list=document.getElementById('reminderLst');if(!list)return false;var rows=Array.from(list.querySelectorAll('.row'));if(!rows.length)return false;var idx=rows.findIndex(r=>r.classList.contains('sel'));if(idx<0)idx=0;idx=Math.max(0,Math.min(rows.length-1,idx+dir));selectReminder(rows[idx]);ensureReminderVisible(rows[idx]);return true}
+function _navItems(cur){
+  if(cur.id==='s-idle'){
+    var pills=Array.from(cur.querySelectorAll('.pill'));
+    pills.forEach((p,i)=>p.dataset.nidx=i);
+    return {items:pills,cls:'pill'};
+  }
+  var ri=Array.from(cur.querySelectorAll('.row[data-nidx]'));
+  if(ri.length) return {items:ri,cls:'row'};
+  return null;
+}
+function highlightRow(cur,idx){
+  var rows=Array.from(cur.querySelectorAll('.row[data-nidx]'));
+  if(!rows.length) return;
+  var len=rows.length;
+  var ni=(idx%len+len)%len;
+  rows.forEach(e=>e.classList.remove('nav-sel'));
+  rows[ni].classList.add('nav-sel');
+  rows[ni].scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function initScreenSelection(screen){
+  if(!screen) return;
+  var rows=Array.from(screen.querySelectorAll('.row[data-nidx]'));
+  if(rows.length){
+    rows.forEach(e=>e.classList.remove('nav-sel'));
+    rows[0].classList.add('nav-sel');
+    setTimeout(function(){rows[0].scrollIntoView({block:'nearest',behavior:'smooth'});},30);
+    return;
+  }
+}
+function navUp(){
+  var cur=document.querySelector('.screen.active');
+  if(!cur) return;
+  if(cur.id==='s-menu'){setMenuIndex(menuIndex-1);return;}
+  if(cur.id==='s-reminder'&&!reminderConfirmOpen){moveReminderSelection(-1);return;}
+  var r=_navItems(cur);
+  if(!r){toast('▲');return;}
+  if(r.cls==='row'){
+    var selRow=cur.querySelector('.row.nav-sel');
+    var idxRow=selRow?parseInt(selRow.dataset.nidx):0;
+    highlightRow(cur,idxRow-1);
+    return;
+  }
+  var selCls=r.cls==='pill'?'pill-sel':'nav-sel';
+  var sel=cur.querySelector('.'+r.cls+'.pill-sel,.'+r.cls+'.nav-sel');
+  var idx=sel?parseInt(sel.dataset.nidx||sel.dataset.idx):r.items.length;
+  r.items.forEach(e=>e.classList.remove('nav-sel','pill-sel'));
+  var ni=(idx-1+r.items.length)%r.items.length;
+  r.items[ni].classList.add(selCls);
+  if(cur.id==='s-idle'&&!idleNavMode) enterIdleNav();
+}
+function navDown(){
+  var cur=document.querySelector('.screen.active');
+  if(!cur) return;
+  if(cur.id==='s-menu'){setMenuIndex(menuIndex+1);return;}
+  if(cur.id==='s-reminder'&&!reminderConfirmOpen){moveReminderSelection(1);return;}
+  var r=_navItems(cur);
+  if(!r){toast('▼');return;}
+  if(r.cls==='row'){
+    var selRow=cur.querySelector('.row.nav-sel');
+    var idxRow=selRow?parseInt(selRow.dataset.nidx):-1;
+    highlightRow(cur,idxRow+1);
+    return;
+  }
+  var selCls=r.cls==='pill'?'pill-sel':'nav-sel';
+  var sel=cur.querySelector('.'+r.cls+'.pill-sel,.'+r.cls+'.nav-sel');
+  var idx=sel?parseInt(sel.dataset.nidx||sel.dataset.idx):-1;
+  r.items.forEach(e=>e.classList.remove('nav-sel','pill-sel'));
+  var ni=(idx+1)%r.items.length;
+  r.items[ni].classList.add(selCls);
+  if(cur.id==='s-idle'&&!idleNavMode) enterIdleNav();
+}
+function numPress(k){
+  var cur=document.querySelector('.screen.active');
+  if(cur&&cur.id==='s-dialer'){
+    dialerNumber+=k;
+    updateDialerNumber();
+    return;
+  }
+  dialerNumber=String(k);
+  go('dialer');
+  updateDialerNumber();
+}
+function updateKeyAction(id,val){keyActions[id]=val}
+function updateDialerNumber(){var el=document.getElementById('dialerNumber');if(el)el.textContent=dialerNumber||'';}
+function dialCurrentNumber(){if(!dialerNumber){toast('请输入号码');return}document.getElementById('callingName').textContent=dialerNumber;document.getElementById('callingAv').textContent='📞';go('calling');}
+function clearDialerDigit(){if(!dialerNumber){go('idle');return}dialerNumber=dialerNumber.slice(0,-1);if(!dialerNumber){go('idle');return}updateDialerNumber();}
+function showDialerOptions(){if(!dialerNumber){toast('暂无可选项');return}toast('拨号选项');}
+
+function showContactOptions(){toast('联系人选项');}
+function returnFromContacts(){go(lastContactsSource==='menu'?'menu':'idle');}
+function renderMenu(){
+  var item=menuItems[menuIndex];
+  var icon=document.getElementById('menuBigIcon');
+  var label=document.getElementById('menuBigLabel');
+  var badge=document.getElementById('menuBigBadge');
+  var dots=document.getElementById('menuDots');
+  var up=document.getElementById('menuArrowUp');
+  var down=document.getElementById('menuArrowDown');
+  if(icon){icon.textContent=item.icon;icon.style.background=item.bg||'linear-gradient(180deg,#4f86c6,#1a3a5c)';icon.classList.remove('menu-bounce');void icon.offsetWidth;icon.classList.add('menu-bounce');}
+  if(label)label.textContent=item.label;
+  if(badge){badge.textContent=item.badge||'';badge.style.display=item.badge?'inline-flex':'none';}
+  if(dots){dots.innerHTML='';menuItems.forEach(function(_,i){var d=document.createElement('span');d.className='menu-dot'+(i===menuIndex?' active':'');dots.appendChild(d);});}
+  if(up) up.style.visibility=menuIndex===0?'hidden':'visible';
+  if(down){down.style.visibility='visible';down.style.opacity=menuIndex===menuItems.length-1?'.35':'1';}
+}
+function setMenuIndex(i){var len=menuItems.length;menuIndex=(i%len+len)%len;renderMenu()}
+function openCurrentMenuItem(){go(menuItems[menuIndex].target)}
+function setMenuBadge(idx,val){if(menuItems[idx])menuItems[idx].badge=val;if(document.querySelector('#s-menu.active'))renderMenu()}
+function setMenuArrowOffset(dir,val){
+  var root=document.documentElement;
+  var px=val+'px';
+  if(dir==='up'){
+    root.style.setProperty('--menu-arrow-up-offset',px);
+    var upVal=document.getElementById('menuArrowUpVal');if(upVal)upVal.textContent=px;
+  }else{
+    root.style.setProperty('--menu-arrow-down-offset',px);
+    var downVal=document.getElementById('menuArrowDownVal');if(downVal)downVal.textContent=px;
+  }
+}
+
+// ── CALL TIMER ──
+var callIv=null,callSec=0;
+function startCallTimer(){clearInterval(callIv);callSec=0;callIv=setInterval(()=>{callSec++;var m=Math.floor(callSec/60).toString().padStart(2,'0'),s=(callSec%60).toString().padStart(2,'0');var e=document.getElementById('callTimer');if(e)e.textContent=m+':'+s},1000)}
+function endCall(){clearInterval(callIv);go('idle')}
+var spkOn=true;
+function toggleSpk(){spkOn=!spkOn;var b=document.getElementById('spkBtn'),l=document.getElementById('spkLbl');if(b)b.classList.toggle('on',spkOn);if(l)l.textContent=spkOn?'免提开':'免提关';toast(spkOn?'免提已开启':'免提已关闭')}
+
+// ── SOS ──
+var sosIv=null,sosN=8;
+function startSOS(){
+  clearInterval(sosIv);
+  sosN=parseInt(document.getElementById('sosTimerVal').textContent)||8;
+  var e=document.getElementById('sosCount');if(e)e.textContent=sosN;
+  sosIv=setInterval(()=>{sosN--;if(e)e.textContent=sosN;if(sosN<=0){clearInterval(sosIv);go('sos2')}},1000)}
+function cancelSOS(){clearInterval(sosIv);go('idle');toast('SOS已取消')}
+
+// ── FALL ──
+var fallIv=null,fallN=8;
+function startFall(){
+  clearInterval(fallIv);fallN=8;
+  var e=document.getElementById('fallCount');if(e)e.textContent=fallN;
+  fallIv=setInterval(()=>{fallN--;if(e)e.textContent=fallN;if(fallN<=0){clearInterval(fallIv);go('sos2')}},1000)}
+
+// ── REMINDER ──
+function getSelectedReminder(){return document.querySelector('#reminderLst .row.sel')||document.querySelector('#reminderLst .row')}
+function selectReminder(el){document.querySelectorAll('#reminderLst .row').forEach(r=>r.classList.remove('sel'));if(el)el.classList.add('sel')}
+function updateReminderSoftkeys(){var l=document.getElementById('reminderSKL'),r=document.getElementById('reminderSKR');if(!l||!r)return;if(reminderConfirmOpen){l.textContent='确认';r.textContent='取消';}else{l.textContent='OK';r.textContent='取消';}}
+function showRPop(){var p=document.getElementById('rPop');if(p){p.classList.remove('hidden');p.classList.remove('confirm-mode')}reminderConfirmOpen=false;updateReminderSoftkeys()}
+function hideRPop(){var p=document.getElementById('rPop');if(p){p.classList.add('hidden');p.classList.remove('confirm-mode')}reminderConfirmOpen=false;activeReminderAction='confirm';updateReminderSoftkeys()}
+function showReminderTakenConfirm(){var row=getSelectedReminder(),p=document.getElementById('rPop');if(!row||!p)return;var t=document.getElementById('rct'),n=document.getElementById('rcn'),d=document.getElementById('rcd'),i=document.getElementById('rco'),b=document.getElementById('rbs');var type=row.dataset.remType||'medicine';var name=row.dataset.remName||'';reminderConfirmOpen=true;activeReminderAction='confirm';p.classList.add('confirm-mode');if(i)i.textContent=type==='medicine'?'?':'!';if(t)t.textContent=type==='medicine'?'确认已服':'确认已处理';if(n)n.textContent=name;if(d)d.textContent=type==='medicine'?'是否确认已服药？':'是否确认已处理该提醒？';if(b)b.innerHTML='';p.classList.remove('hidden');updateReminderSoftkeys()}
+function confirmReminderTaken(){var row=getSelectedReminder(),p=document.getElementById('rPop');if(!row||!p)return;var t=document.getElementById('rct'),n=document.getElementById('rcn'),d=document.getElementById('rcd'),i=document.getElementById('rco');var state=row.querySelector('.rist');var type=row.dataset.remType||'medicine';if(state){state.textContent='已完成';state.className='rist done';}row.dataset.remState='已完成';reminderConfirmOpen=false;activeReminderAction='done';p.classList.add('confirm-mode');if(i)i.textContent='✓';if(t)t.textContent=type==='medicine'?'已服药':'已处理';if(n)n.textContent=row.dataset.remName||'';if(d)d.textContent=type==='medicine'?'已标记为已服药':'已标记为已处理';p.classList.remove('hidden');updateReminderSoftkeys();setTimeout(hideRPop,800)}
+function triggerReminderPrimary(){if(reminderConfirmOpen){confirmReminderTaken();return}showReminderTakenConfirm()}
+function triggerReminderSecondary(){if(reminderConfirmOpen){hideRPop();return}hideRPop();go('menu')}
+// ── SMS ──
+function pickTmpl(el){document.querySelectorAll('.tmpl').forEach(t=>t.classList.remove('sel'));el.classList.add('sel')}
+
+// ── CALL LOG ──
+function clTab(el,type){document.querySelectorAll('.ctab').forEach(t=>t.classList.remove('active'));el.classList.add('active');document.querySelectorAll('[data-ct]').forEach(r=>r.style.display=(type==='all'||r.dataset.ct===type)?'flex':'none')}
+
+// ── TORCH ──
+var torchOn=true;
+function toggleTorch(){torchOn=!torchOn;document.getElementById('torchIcon').textContent=torchOn?'💡':'🔦';document.getElementById('torchTxt').textContent=torchOn?'手电筒 · 开启中':'手电筒 · 已关闭';document.getElementById('torchBtn').textContent=torchOn?'关闭手电筒':'开启手电筒';document.getElementById('torchBody').style.background=torchOn?'#f0f4f8':'#e0e4ea'}
+
+// ── TOAST ──
+function toast(msg){var t=document.getElementById('toastEl');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+
+// ── ACCORDION ──
+function toggle(head){var body=head.nextElementSibling;if(body){var open=body.style.display!=='none'&&body.style.display!=='';body.style.display=open?'none':'flex';head.querySelector('span:last-child').textContent=open?'▸':'▾'}}
+
+// ── PANEL TABS ──
+function epTab(tab,pane){
+  document.querySelectorAll('.ep-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.ep-pane').forEach(p=>p.classList.remove('active'));
+  tab.classList.add('active');
+  document.getElementById(pane).classList.add('active');
+}
+
+// ── CONTENTEDITABLE FOCUS TRACK ──
+function initEditable(root){
+  (root||document).querySelectorAll('[data-editable]').forEach(el=>{
+    el.addEventListener('focus',function(){this.dataset.edited='1'});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();this.blur()}});
+  });
+}
+initEditable();
+renderMenu();
+
+// ── COLOR & STYLE HELPERS ──
+function applyThemeColor(type,val){
+  if(type==='primary'){document.querySelectorAll('.tb,.ep-header,.kbtn-call:hover').forEach(e=>e.style.background=val)}
+  if(type==='accent'){document.querySelectorAll('.ldot,.ctab.active,.sk').forEach(e=>e.style.color=val)}
+}
+function applyTheme(chip,primary,accent){
+  document.querySelectorAll('.tb').forEach(e=>e.style.background=primary);
+  document.querySelectorAll('.ctab.active,.sk').forEach(e=>e.style.color=accent);
+  document.querySelectorAll('[onclick*="applyTheme"]').forEach(c=>c.classList.remove('sel'));
+  chip.classList.add('sel');
+}
+function setShell(chip,bg){
+  document.getElementById('deviceShell').style.background=bg;
+  document.querySelectorAll('[onclick*="setShell"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel');
+}
+function setNavRing(chip,col){
+  document.querySelector('.nav-oval').style.borderColor=col;
+  document.querySelectorAll('[onclick*="setNavRing"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel');
+}
+function setBrand(val){document.getElementById('brandText').textContent=val}
+function setIdleBg(chip,bg){document.getElementById('idleBg').style.background=bg;document.getElementById('checkinBg').style.background=bg;document.querySelectorAll('[onclick*="setIdleBg"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel')}
+function setClockSize(chip,sz){document.getElementById('idleClock').style.fontSize=sz;document.querySelectorAll('[onclick*="setClockSize"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel')}
+function setMgBg(chip,bg){document.getElementById('menuGrid').style.background=bg;document.querySelectorAll('[onclick*="setMgBg"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel')}
+function setMapBg(chip,bg){document.getElementById('mapArea').style.background=bg;document.querySelectorAll('[onclick*="setMapBg"]').forEach(c=>c.classList.remove('sel'));chip.classList.add('sel')}
+function setFontSize(sel,sz){document.querySelectorAll(sel).forEach(e=>e.style.fontSize=sz)}
+function setFontWeight(sel,wt){document.querySelectorAll(sel).forEach(e=>e.style.fontWeight=wt)}
+function setSosTimer(val){document.getElementById('sosTimerVal').textContent=val+'s';document.getElementById('settingsSosWindow').textContent=val+'秒'}
+
+// ── CONTACT MANAGER ──
+var contactsData=[
+  {ico:'👩',name:'女儿',role:'家人 · A键速拨',spd:true},
+  {ico:'👨',name:'儿子',role:'家人 · B键速拨',spd:true},
+  {ico:'👴',name:'老伴',role:'家人',spd:false},
+  {ico:'🩺',name:'王医生',role:'医生',spd:false},
+  {ico:'👼',name:'护工小李',role:'护工',spd:false},
+  {ico:'🚑',name:'急救中心',role:'紧急联系人',spd:false}
+];
+function renderContactManager(){
+  var cm=document.getElementById('contactManager');
+  cm.innerHTML='';
+  contactsData.forEach((c,i)=>{
+    var row=document.createElement('div');row.className='ct-row';
+    row.innerHTML=`<span class="ct-ico" title="点击改图标" onclick="changeCtIco(${i})">${c.ico}</span><div class="ct-info"><input class="ep-input" style="padding:2px 5px;font-size:10px" value="${c.name}" oninput="contactsData[${i}].name=this.value;syncContactsToScreen()"><div style="font-size:8px;color:#8a9aaa;margin-top:1px" contenteditable="true" oninput="contactsData[${i}].role=this.textContent">${c.role}</div></div><span class="ct-del" onclick="removeContact(${i})" title="删除">✕</span>`;
+    cm.appendChild(row);
+  });
+}
+function changeCtIco(i){var v=prompt('请输入新图标（emoji）',contactsData[i].ico);if(v){contactsData[i].ico=v;renderContactManager();syncContactsToScreen()}}
+function removeContact(i){contactsData.splice(i,1);renderContactManager();syncContactsToScreen()}
+function addContact(){
+  var ico=document.getElementById('newCtIco').value||'👤';
+  var name=document.getElementById('newCtName').value.trim();
+  var role=document.getElementById('newCtRole').value.trim()||'联系人';
+  if(!name){toast('请输入姓名');return}
+  contactsData.push({ico,name,role,spd:false});
+  renderContactManager();syncContactsToScreen();
+  document.getElementById('newCtName').value='';document.getElementById('newCtRole').value='';
+  toast('联系人已添加 ✓');
+}
+function syncContactsToScreen(){
+  var lst=document.getElementById('contactsLst');
+  lst.innerHTML='';
+  contactsData.forEach((c,i)=>{
+    var row=document.createElement('div');row.className='row';row.setAttribute('onclick',"go('calling')");
+    row.innerHTML=`<div class="ri">${c.ico}</div><div class="rm"><div class="rn">${c.name}</div><div class="rs">${c.role}</div></div>${c.spd?'<div style="width:5px;height:5px;background:#f0c040;border-radius:50%;flex-shrink:0"></div>':''}`;
+    lst.appendChild(row);
+  });
+}
+renderContactManager();
+
+// ── REMINDER MANAGER ──
+var remindersData=[
+  {ico:'💊',name:'阿司匹林 100mg',time:'🕗 08:00 · 每天早晨',status:'miss'},
+  {ico:'💊',name:'降压药 5mg',time:'🕛 12:00 · 每天午餐后',status:'pend'},
+  {ico:'🏥',name:'王医生复诊',time:'🗓 周三 10:00',status:'pend'},
+  {ico:'💊',name:'维生素C',time:'🌙 20:00 · 每天晚上',status:'done'}
+];
+var statusLabel={miss:'未处理',pend:'待处理',done:'已完成'};
+function renderReminderManager(){
+  var rm=document.getElementById('reminderManager');rm.innerHTML='';
+  remindersData.forEach((r,i)=>{
+    var row=document.createElement('div');row.className='rem-row';
+    row.innerHTML=`<span class="rem-ico">${r.ico}</span><div class="rem-info"><input class="ep-input" style="padding:2px 5px;font-size:10px" value="${r.name}" oninput="remindersData[${i}].name=this.value;syncRemindersToScreen()"><div style="font-size:8px;color:#8a9aaa;margin-top:1px" contenteditable="true" oninput="remindersData[${i}].time=this.textContent">${r.time}</div></div><select style="font-size:8px;border:1px solid #d0dce8;border-radius:3px;padding:2px" onchange="remindersData[${i}].status=this.value;syncRemindersToScreen()"><option value="miss"${r.status==='miss'?' selected':''}>未处理</option><option value="pend"${r.status==='pend'?' selected':''}>待处理</option><option value="done"${r.status==='done'?' selected':''}>已完成</option></select><span class="rem-del" onclick="removeReminder(${i})">✕</span>`;
+    rm.appendChild(row);
+  });
+}
+function removeReminder(i){remindersData.splice(i,1);renderReminderManager();syncRemindersToScreen()}
+function addReminder(){
+  var ico=document.getElementById('newRemIco').value||'⏰';
+  var name=document.getElementById('newRemName').value.trim();
+  var time=document.getElementById('newRemTime').value.trim()||'待设置';
+  if(!name){toast('请输入提醒名称');return}
+  remindersData.push({ico,name,time,status:'pend'});
+  renderReminderManager();syncRemindersToScreen();
+  document.getElementById('newRemName').value='';document.getElementById('newRemTime').value='';
+  toast('提醒已添加 ✓');
+}
+function syncRemindersToScreen(){
+  var lst=document.getElementById('reminderLst');lst.innerHTML='';
+  remindersData.forEach((r,i)=>{
+    var row=document.createElement('div');row.className='row';
+    if(i===0)row.setAttribute('onclick','showRPop()');
+    row.innerHTML=`<div class="ri">${r.ico}</div><div class="rm"><div class="rn">${r.name}</div><div class="rs">${r.time}</div></div><div class="rist ${r.status}">${statusLabel[r.status]}</div>`;
+    lst.appendChild(row);
+  });
+}
+renderReminderManager();
+
+// ── SMS TEMPLATE MANAGER ──
+var tmplsData=['✅ 我在家了，放心','📞 请回我电话','🆘 我需要帮助，快来','❤️ 我很好，不用担心','🏥 我在医院，请来接我'];
+function renderTmplManager(){
+  var tm=document.getElementById('tmplManager');tm.innerHTML='';
+  tmplsData.forEach((t,i)=>{
+    var row=document.createElement('div');row.className='tmpl-row';
+    row.innerHTML=`<input class="tmpl-txt" value="${t}" oninput="tmplsData[${i}]=this.value;syncTmplsToScreen()"><span class="tmpl-del" onclick="removeTmpl(${i})" title="删除">✕</span>`;
+    tm.appendChild(row);
+  });
+}
+function removeTmpl(i){tmplsData.splice(i,1);renderTmplManager();syncTmplsToScreen()}
+function addTmpl(){
+  var v=document.getElementById('newTmpl').value.trim();
+  if(!v){toast('请输入模板内容');return}
+  tmplsData.push(v);renderTmplManager();syncTmplsToScreen();
+  document.getElementById('newTmpl').value='';toast('模板已添加 ✓');
+}
+function syncTmplsToScreen(){
+  var tl=document.getElementById('tmplList');tl.innerHTML='';
+  tmplsData.forEach(t=>{
+    var div=document.createElement('div');div.className='tmpl';div.setAttribute('onclick','pickTmpl(this)');div.textContent=t;tl.appendChild(div);
+  });
+  if(tl.firstChild)tl.firstChild.classList.add('sel');
+}
+renderTmplManager();
+
+// ── EXPORT ──
+function exportHTML(){
+  var clone=document.documentElement.cloneNode(true);
+  var removeIds=['editPanel','sNav','toastEl'];
+  removeIds.forEach(id=>{var el=clone.getElementById(id);if(el)el.remove()});
+  clone.querySelectorAll('.export-bar').forEach(el=>el.remove());
+  clone.querySelectorAll('[data-editable]').forEach(el=>{el.removeAttribute('contenteditable');el.removeAttribute('data-editable');el.removeAttribute('data-edited')});
+  var html='<!DOCTYPE html>\n'+clone.outerHTML;
+  var blob=new Blob([html],{type:'text/html'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gigaset-phone-exported.html';a.click();toast('HTML 已导出 ✓');
+}
+function resetAll(){if(confirm('确认重置所有修改？页面将刷新。'))location.reload()}
+// ── DOM READY ──
+document.addEventListener('DOMContentLoaded',function(){
+  document.querySelectorAll('.screen').forEach(function(scr){
+    scr.querySelectorAll('.menu-item').forEach(function(el,i){el.dataset.idx=i;});
+    scr.querySelectorAll('.row').forEach(function(el,i){el.dataset.nidx=i;});
+  });
+});
+
+// ── IDLE SCREEN DRAG-REORDER ──
+(function(){
+  var dragSrc=null;
+  // Drag on actual screen blocks
+  document.addEventListener('dragstart',function(e){
+    var blk=e.target.closest('.idle-block');
+    if(blk){dragSrc=blk;blk.classList.add('dragging');e.dataTransfer.effectAllowed='move';return;}
+    var ri=e.target.closest('.reorder-item');
+    if(ri){dragSrc=ri;ri.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+  });
+  document.addEventListener('dragend',function(e){
+    document.querySelectorAll('.dragging').forEach(el=>el.classList.remove('dragging'));
+    document.querySelectorAll('.drag-over,.drag-over-item').forEach(el=>el.classList.remove('drag-over','drag-over-item'));
+    dragSrc=null;
+  });
+  document.addEventListener('dragover',function(e){
+    e.preventDefault();
+    if(!dragSrc) return;
+    if(dragSrc.classList.contains('idle-block')){
+      var over=e.target.closest('.idle-block');
+      if(over&&over!==dragSrc){
+        document.querySelectorAll('.idle-block').forEach(el=>el.classList.remove('drag-over'));
+        over.classList.add('drag-over');
+      }
+    } else if(dragSrc.classList.contains('reorder-item')){
+      var over=e.target.closest('.reorder-item');
+      if(over&&over!==dragSrc){
+        document.querySelectorAll('.reorder-item').forEach(el=>el.classList.remove('drag-over-item'));
+        over.classList.add('drag-over-item');
+      }
+    }
+  });
+  document.addEventListener('drop',function(e){
+    e.preventDefault();
+    if(!dragSrc) return;
+    if(dragSrc.classList.contains('idle-block')){
+      var over=e.target.closest('.idle-block');
+      if(over&&over!==dragSrc){
+        var par=over.parentNode;
+        var nodes=Array.from(par.children);
+        var si=nodes.indexOf(dragSrc),oi=nodes.indexOf(over);
+        if(si<oi) par.insertBefore(dragSrc,over.nextSibling);
+        else par.insertBefore(dragSrc,over);
+        syncReorderPanel();
+      }
+    } else if(dragSrc.classList.contains('reorder-item')){
+      var over=e.target.closest('.reorder-item');
+      if(over&&over!==dragSrc){
+        var par=over.parentNode;
+        var nodes=Array.from(par.children);
+        var si=nodes.indexOf(dragSrc),oi=nodes.indexOf(over);
+        if(si<oi) par.insertBefore(dragSrc,over.nextSibling);
+        else par.insertBefore(dragSrc,over);
+        // sync screen blocks order to match panel order
+        var ibg=document.getElementById('idleBg');
+        var panelItems=Array.from(document.querySelectorAll('#idleReorderList .reorder-item'));
+        panelItems.forEach(function(item){
+          var tgt=document.getElementById(item.dataset.target);
+          if(tgt) ibg.appendChild(tgt);
+        });
+      }
+    }
+  });
+  function syncReorderPanel(){
+    var ibg=document.getElementById('idleBg');
+    if(!ibg) return;
+    var rl=document.getElementById('idleReorderList');
+    if(!rl) return;
+    var order=Array.from(ibg.querySelectorAll('.idle-block')).map(b=>b.id);
+    var items=Array.from(rl.querySelectorAll('.reorder-item'));
+    order.forEach(function(id){
+      var item=items.find(it=>it.dataset.target===id);
+      if(item) rl.appendChild(item);
+    });
+  }
+})();
+
+</script>
+</body>
+</html>
